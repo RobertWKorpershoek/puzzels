@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Filippine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+.clue{background:var(--paper);border-radius:12px;padding:10px 14px;min-height:64px;margin:8px 0 10px;display:flex;gap:10px;align-items:center;font-size:17px}
+.clue b{color:var(--acc);min-width:22px}
+.clue small{color:var(--mute);white-space:nowrap}
+.gridwrap{overflow-x:auto;padding:4px 2px 8px;margin:0 -2px}
+.fg{display:grid;gap:3px;margin:0 auto;width:max-content}
+.fr{display:contents}
+.fc{width:var(--cs);height:var(--cs);display:grid;place-items:center;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--thin);border-radius:3px;font-weight:700;font-size:calc(var(--cs)*.55);text-transform:uppercase;color:var(--acc)}
+.fc.e{background:transparent;box-shadow:none}
+.fc.n{background:transparent;box-shadow:none;color:var(--mute);font-weight:500;font-size:calc(var(--cs)*.42)}
+.fc.col{background:light-dark(#fff3c4,#4a3f12);box-shadow:inset 0 0 0 2px #f5b700}
+.fc.selrow{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.fc.cur{background:var(--accs);box-shadow:inset 0 0 0 2.5px var(--acc)}
+.fc.bad{color:var(--bad)}
+.solved .fc{color:var(--ink)}
+.solword{text-align:center;font-size:15px;color:var(--mute);margin:4px 0 8px}
+.solword b{font-size:24px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink)}
+.kb{display:grid;gap:6px;margin-top:4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kr{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;max-width:42px;min-height:50px;border:0;border-radius:7px;background:light-dark(#e4e7ec,#2b303a);font-size:17px;font-weight:500;text-transform:uppercase;padding:0}
+.kb button.wide{max-width:64px;flex:1.5 1 0;font-size:16px}
+.list h2{font-size:18px;margin:20px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tiles a{min-height:58px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--thin);display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:700}
+.tiles a small{font-weight:500;font-size:11px;color:var(--mute)}
+.tiles a.done{box-shadow:inset 0 0 0 2px #2f9e44}.tiles a.done small{color:#2f9e44}
+.tiles a.busy small{color:var(--acc)}
+.allclues{font-size:14px}.allclues ol{padding-left:22px;margin:6px 0}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Filippine</h1><div class="meta"><span id="code"></span><span class="timer" id="timer"></span></div></header>
+<div id="main"></div>
+</div>
+<script src="filippine-data.js"></script>
+<script src="booklet.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const TIER=['','Makkelijk','Gemiddeld','Moeilijk'];
+const BK=BOOK.page;
+const q=new URLSearchParams(location.search);
+let idx=BK?(()=>{const t=BK.diff<=3?1:BK.diff<=6?2:3,list=FIL.map((f,i)=>i).filter(i=>FIL[i].t===t);return list[BK.seed%list.length]})():(q.get('f')!==null?+q.get('f'):null);
+const key=i=>'fil-'+i;
+
+if(idx===null||!FIL[idx]){ // overzicht
+  $('timer').textContent='';
+  let h='<p class="sub" style="color:var(--mute)">Los de omschrijvingen op. De gele kolom vormt samen het oplossingswoord.</p><div class="list">';
+  for(const t of [1,2,3]){h+=`<h2>${TIER[t]}</h2><div class="tiles">`;
+    FIL.forEach((f,i)=>{if(f.t!==t)return;const s=store.get(key(i));const n=FIL.filter((g,j)=>g.t===t&&j<=i).length;
+      h+=`<a href="filippine.html?f=${i}" class="${s&&s.solved?'done':s?'busy':''}">${n}<small>${s&&s.solved?(s.help?'hulp':fmt(s.secs)):s?'bezig':f.sol.length+' l.'}</small></a>`});
+    h+='</div>'}
+  $('main').innerHTML=h+'</div>';
+}else{
+  const F=FIL[idx],R=F.rows.length;
+  // plek van de oplossingsletter in elk antwoord: zo dicht mogelijk bij het midden
+  const pos=F.rows.map(([a],i)=>{let best=-1;for(let k=0;k<a.length;k++)if(a[k]===F.sol[i]&&(best<0||Math.abs(k-(a.length-1)/2)<Math.abs(best-(a.length-1)/2)))best=k;return best});
+  const left=Math.max(...pos),right=Math.max(...F.rows.map(([a],i)=>a.length-pos[i])),W=left+right;
+  let st=(BK?BK.load():store.get(key(idx)))||{vals:F.rows.map(([a])=>Array(a.length).fill('')),secs:0,solved:false,help:false};
+  let row=0,cur=0,bad=null,tick=null;
+  const save=()=>{if(BK)BK.save(st);else store.set(key(idx),st)};
+  $('code').textContent=BK?BK.label:TIER[F.t]+' '+(FIL.filter((g,j)=>g.t===F.t&&j<=idx).length);
+  $('main').innerHTML=`<div class="boardbox" style="display:block;margin:0"><div class="clue" id="clue"></div>
+<div class="gridwrap"><div class="fg" id="fg"></div></div>
+<div class="solword" id="solword"></div><div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="kb" id="kb"></div>
+<div class="acts">
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Letter</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<details class="allclues"><summary>Alle omschrijvingen</summary><ol>${F.rows.map(([a,c])=>`<li>${c} (${a.length})</li>`).join('')}</ol></details>`;
+  const rowsK=['qwertyuiop','asdfghjkl','zxcvbnm⌫'];
+  $('kb').innerHTML=rowsK.map(r=>`<div class="kr">${[...r].map(k=>k==='⌫'?'<button class="wide" data-k="back" aria-label="Wissen">⌫</button>':`<button data-k="${k}">${k}</button>`).join('')}</div>`).join('');
+  function size(){const w=$('main').clientWidth;const cs=Math.max(24,Math.min(40,Math.floor((w-6)/(W+1))-3));$('fg').style.setProperty('--cs',cs+'px');$('fg').style.gridTemplateColumns=`repeat(${W+1},${cs}px)`}
+  function draw(){
+    let h='';
+    F.rows.forEach(([a],r)=>{const off=left-pos[r];h+=`<div class="fc n">${r+1}</div>`;
+      for(let x=0;x<W;x++){const k=x-off;if(k<0||k>=a.length){h+='<div class="fc e"></div>';continue}
+        const cls=['fc'];if(k===pos[r])cls.push('col');if(r===row&&!st.solved)cls.push(k===cur?'cur':'selrow');if(bad&&bad.has(r+','+k))cls.push('bad');
+        h+=`<div class="${cls.join(' ')}" data-r="${r}" data-k="${k}">${st.vals[r][k]||''}</div>`}});
+    $('fg').innerHTML=h;$('fg').classList.toggle('solved',st.solved);
+    const [a,c]=F.rows[row];$('clue').innerHTML=`<b>${row+1}</b><span style="flex:1">${c}</span><small>${a.length} letters</small>`;
+    $('solword').innerHTML='Oplossing: <b>'+F.rows.map((x,r)=>st.vals[r][pos[r]]||'·').join('')+'</b>';
+  }
+  function checkWin(){if(F.rows.every(([a],r)=>st.vals[r].join('')===a)){st.solved=true;clearInterval(tick);save();win(false)}}
+  function win(already){draw();
+    if(BK){if(!already)BK.done(st.secs,st.help);$('overin').innerHTML=BK.win(st.secs,st.help);$('over').hidden=false;return}
+    $('overin').innerHTML=`<h2>${F.sol.toUpperCase()}</h2><p>${st.help?'Opgelost met hulp':'Opgelost in '+fmt(st.secs)}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="filippine.html">Naar alle filippines</a>`;
+    $('over').hidden=false;}
+  function type(k){if(st.solved)return;const a=F.rows[row][0];
+    if(k==='back'){if(!st.vals[row][cur]&&cur>0)cur--;st.vals[row][cur]='';}
+    else{st.vals[row][cur]=k;if(cur<a.length-1)cur++;else if(st.vals[row].every(x=>x)){const nr=F.rows.findIndex((r2,i)=>st.vals[i].some(x=>!x));if(nr>=0){row=nr;cur=st.vals[nr].findIndex(x=>!x)}}}
+    bad=null;$('msg').textContent='';draw();save();checkWin()}
+  $('fg').addEventListener('click',e=>{const c=e.target.closest('[data-r]');if(!c)return;row=+c.dataset.r;cur=+c.dataset.k;draw()});
+  $('clue').addEventListener('click',()=>{row=(row+1)%R;cur=Math.max(0,st.vals[row].findIndex(x=>!x));draw()});
+  $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
+  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Backspace'){type('back');e.preventDefault()}else if(/^[a-zA-Z]$/.test(e.key))type(e.key.toLowerCase())
+    else if(e.key==='ArrowDown'){row=(row+1)%R;cur=0;draw()}else if(e.key==='ArrowUp'){row=(row+R-1)%R;cur=0;draw()}});
+  $('bHint').onclick=()=>{if(st.solved)return;const a=F.rows[row][0];let k=cur;if(st.vals[row][k]===a[k])k=st.vals[row].findIndex((x,i)=>x!==a[i]);if(k<0)return;
+    st.vals[row][k]=a[k];st.secs+=30;$('msg').textContent='Letter ingevuld (+30 s).';draw();save();checkWin()};
+  $('bCheck').onclick=()=>{bad=new Set();F.rows.forEach(([a],r)=>st.vals[r].forEach((x,k)=>{if(x&&x!==a[k])bad.add(r+','+k)}));draw();
+    $('msg').textContent=bad.size?`${bad.size} ${bad.size===1?'letter klopt':'letters kloppen'} niet (rood).`:'Alles klopt tot nu toe.'};
+  if(BK)BK.chrome(()=>{if(st.solved)return;st.help=true;st.vals=F.rows.map(([a])=>[...a]);st.solved=true;clearInterval(tick);save();win(false)});
+  row=Math.max(0,F.rows.findIndex((r2,i)=>st.vals[i].some(x=>!x)));cur=Math.max(0,st.vals[row].findIndex(x=>!x));
+  size();draw();addEventListener('resize',()=>{size();draw()});
+  $('timer').textContent=fmt(st.secs);
+  if(st.solved)win(true);
+  else tick=setInterval(()=>{if(!document.hidden){st.secs++;$('timer').textContent=fmt(st.secs);if(st.secs%5===0)save()}},1000);
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>

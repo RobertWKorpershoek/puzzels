@@ -54,7 +54,7 @@ a.book{display:flex;gap:14px;align-items:center;background:var(--paper);border-r
  <div class="lab">Niveau</div>
  <div class="chips" id="cRange"><button data-v="13">1–3</button><button data-v="35" aria-pressed="true">3–5</button><button data-v="57">5–7</button><button data-v="79">7–9</button></div>
  <div class="lab">Puzzels</div>
- <div class="chips" id="cType"><button data-v="M" aria-pressed="true">Gemengd</button><button data-v="N">Tectonic</button><button data-v="B">Binair</button><button data-v="H">Hashi</button><button data-v="J">Hanjie</button><button data-v="Z">Zeeslag</button><button data-v="C">Codekraker</button></div>
+ <div class="chips" id="cType"><button data-v="M" aria-pressed="true">Gemengd</button><button data-v="N">Tectonic</button><button data-v="B">Binair</button><button data-v="H">Hashi</button><button data-v="J">Hanjie</button><button data-v="Z">Zeeslag</button><button data-v="C">Codekraker</button><button data-v="F">Filippine</button></div>
  <div class="lab">Dikte</div>
  <div class="chips" id="cLen"><button data-v="12" aria-pressed="true">12 bladzijdes</button><button data-v="20">20 bladzijdes</button></div>
  <button class="btn" id="bMake">Maak boekje</button>
@@ -98,6 +98,10 @@ a.book{display:flex;gap:14px;align-items:center;background:var(--paper);border-r
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--thin)"/><g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"><rect x="9" y="27" width="18" height="18"/><rect x="27" y="27" width="18" height="18"/><rect x="45" y="27" width="18" height="18"/><rect x="27" y="9" width="18" height="18"/><rect x="27" y="45" width="18" height="18"/></g><g font-family="Lexend,system-ui" fill="var(--mute)" font-size="6"><text x="11" y="33">7</text><text x="29" y="33">3</text><text x="47" y="33">7</text><text x="29" y="15">12</text><text x="29" y="51">5</text></g><g font-family="Lexend,system-ui" font-weight="700" font-size="11" text-anchor="middle"><text x="18" y="41" fill="var(--acc)">S</text><text x="36" y="41" fill="var(--ink)">O</text><text x="54" y="41" fill="var(--acc)">S</text></g></svg>
  <div><h2>Codekraker</h2><p>Kruiswoord zonder omschrijvingen: elk getal is een letter.</p><div class="st" id="st-c"></div></div>
 </a>
+<a class="card" href="filippine.html">
+ <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g fill="var(--paper)" stroke="var(--thin)" stroke-width="1.5"><rect x="14" y="12" width="11" height="11"/><rect x="25" y="12" width="11" height="11"/><rect x="25" y="25" width="11" height="11"/><rect x="36" y="25" width="11" height="11"/><rect x="47" y="25" width="11" height="11"/><rect x="25" y="38" width="11" height="11"/><rect x="36" y="38" width="11" height="11"/><rect x="14" y="51" width="11" height="11"/><rect x="25" y="51" width="11" height="11"/></g><g fill="#fff3c4" stroke="#f5b700" stroke-width="2"><rect x="25" y="12" width="11" height="11"/><rect x="25" y="25" width="11" height="11"/><rect x="25" y="38" width="11" height="11"/><rect x="25" y="51" width="11" height="11"/></g></svg>
+ <div><h2>Filippine</h2><p>Omschrijvingen oplossen; de gele kolom geeft het oplossingswoord.</p><div class="st" id="st-f"></div></div>
+</a>
 <p class="soon">Woordenlijst: OpenTaal</p>
 </div>
 <script src="booklet.js"></script>
@@ -112,7 +116,8 @@ function status(gk,bk,el){
   if(best)parts.push('Record niveau '+best[0]+': '+fmt(best[1]));
   document.getElementById(el).textContent=parts.join(' · ');
 }
-status('tect-game','tect-best','st-t');status('bin-game','bin-best','st-b');status('hashi-game','hashi-best','st-h');status('ck-game','ck-best','st-c');status('zee-game','zee-best','st-z');status('hanjie-game','hanjie-best','st-j');
+status('tect-game','tect-best','st-t');status('bin-game','bin-best','st-b');status('hashi-game','hashi-best','st-h');status('ck-game','ck-best','st-c');status('zee-game','zee-best','st-z');
+{let n=0;for(let i=0;i<30;i++){const s=get('fil-'+i);if(s&&s.solved)n++}document.getElementById('st-f').textContent=n?n+' van de 30 opgelost':'30 filippines in drie moeilijkheden';}status('hanjie-game','hanjie-best','st-j');
 {const b=get('bee-day'),d=new Date(),t=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();document.getElementById('st-k').textContent=b&&b.day===t&&b.found.length?'Vandaag '+b.found.length+(b.found.length===1?' woord':' woorden')+' gevonden':'Korf van vandaag staat klaar';}
 {const d=new Date(),t=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),done=[];
  for(let k=1;k<=9;k++){const g=get('lingo-day-'+k);if(g&&g.seed===t&&g.done)done.push(k)}
