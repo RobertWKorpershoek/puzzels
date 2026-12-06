@@ -24,7 +24,10 @@
 .fc.col{background:light-dark(#fff3c4,#4a3f12);box-shadow:inset 0 0 0 2px #f5b700}
 .fc.selrow{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .fc.cur{background:var(--accs);box-shadow:inset 0 0 0 2.5px var(--acc)}
-.fc.bad{color:var(--bad)}
+.fc.bad,.fc.clash{color:var(--bad)}
+.fc{position:relative}
+.fc .nm{position:absolute;top:1px;left:2px;font-size:calc(var(--cs)*.26);font-weight:500;color:var(--mute);line-height:1}
+.fc .gh{color:var(--thin)}
 .solved .fc{color:var(--ink)}
 .solword{text-align:center;font-size:15px;color:var(--mute);margin:4px 0 8px}
 .solword b{font-size:24px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink)}
@@ -60,7 +63,7 @@ const key=i=>'fil-'+i;
 
 if(idx===null||!FIL[idx]){ // overzicht
   $('timer').textContent='';
-  let h='<p class="sub" style="color:var(--mute)">Los de omschrijvingen op. De gele kolom vormt samen het oplossingswoord.</p><div class="list">';
+  let h='<p class="sub" style="color:var(--mute)">Los de omschrijvingen op. De gele kolom vormt samen het oplossingswoord. Vakjes met hetzelfde cijfer hebben dezelfde letter.</p><div class="list">';
   for(const t of [1,2,3]){h+=`<h2>${TIER[t]}</h2><div class="tiles">`;
     FIL.forEach((f,i)=>{if(f.t!==t)return;const s=store.get(key(i));const n=FIL.filter((g,j)=>g.t===t&&j<=i).length;
       h+=`<a href="filippine.html?f=${i}" class="${s&&s.solved?'done':s?'busy':''}">${n}<small>${s&&s.solved?(s.help?'hulp':fmt(s.secs)):s?'bezig':f.sol.length+' l.'}</small></a>`});
@@ -70,6 +73,9 @@ if(idx===null||!FIL[idx]){ // overzicht
   const F=FIL[idx],R=F.rows.length;
   // plek van de oplossingsletter in elk antwoord: zo dicht mogelijk bij het midden
   const pos=F.rows.map(([a],i)=>{let best=-1;for(let k=0;k<a.length;k++)if(a[k]===F.sol[i]&&(best<0||Math.abs(k-(a.length-1)/2)<Math.abs(best-(a.length-1)/2)))best=k;return best});
+  // vakjes met dezelfde letter krijgen hetzelfde cijfer (alleen letters die vaker voorkomen)
+  const cnt={};F.rows.forEach(([a])=>[...a].forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  const rep=Object.keys(cnt).filter(c=>cnt[c]>1).sort((x,y)=>((x.charCodeAt(0)*31+idx*17)%97)-((y.charCodeAt(0)*31+idx*17)%97)),NUM={};rep.forEach((c,i)=>NUM[c]=i+1);
   const left=Math.max(...pos),right=Math.max(...F.rows.map(([a],i)=>a.length-pos[i])),W=left+right;
   let st=(BK?BK.load():store.get(key(idx)))||{vals:F.rows.map(([a])=>Array(a.length).fill('')),secs:0,solved:false,help:false};
   let row=0,cur=0,bad=null,tick=null;
@@ -84,16 +90,19 @@ if(idx===null||!FIL[idx]){ // overzicht
  <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
 </div>
 <div class="msg" id="msg" aria-live="polite"></div>
+<p style="font-size:13px;color:var(--mute);margin:10px 0 0">Gelijke cijfers = gelijke letters. Vul je er één in, dan zie je die letter licht in de andere vakjes met hetzelfde cijfer. Rood = twee verschillende letters bij hetzelfde cijfer.</p>
 <details class="allclues"><summary>Alle omschrijvingen</summary><ol>${F.rows.map(([a,c])=>`<li>${c} (${a.length})</li>`).join('')}</ol></details>`;
   const rowsK=['qwertyuiop','asdfghjkl','zxcvbnm⌫'];
   $('kb').innerHTML=rowsK.map(r=>`<div class="kr">${[...r].map(k=>k==='⌫'?'<button class="wide" data-k="back" aria-label="Wissen">⌫</button>':`<button data-k="${k}">${k}</button>`).join('')}</div>`).join('');
   function size(){const w=$('main').clientWidth;const cs=Math.max(24,Math.min(40,Math.floor((w-6)/(W+1))-3));$('fg').style.setProperty('--cs',cs+'px');$('fg').style.gridTemplateColumns=`repeat(${W+1},${cs}px)`}
   function draw(){
     let h='';
+    const seen={},clash=new Set();
+    F.rows.forEach(([a],r)=>[...a].forEach((c,k)=>{const n=NUM[c],v=st.vals[r][k];if(!n||!v)return;if(seen[n]&&seen[n]!==v)clash.add(n);seen[n]=seen[n]||v}));
     F.rows.forEach(([a],r)=>{const off=left-pos[r];h+=`<div class="fc n">${r+1}</div>`;
       for(let x=0;x<W;x++){const k=x-off;if(k<0||k>=a.length){h+='<div class="fc e"></div>';continue}
-        const cls=['fc'];if(k===pos[r])cls.push('col');if(r===row&&!st.solved)cls.push(k===cur?'cur':'selrow');if(bad&&bad.has(r+','+k))cls.push('bad');
-        h+=`<div class="${cls.join(' ')}" data-r="${r}" data-k="${k}">${st.vals[r][k]||''}</div>`}});
+        const cls=['fc'];if(k===pos[r])cls.push('col');if(r===row&&!st.solved)cls.push(k===cur?'cur':'selrow');if(bad&&bad.has(r+','+k))cls.push('bad');const n=NUM[a[k]],v=st.vals[r][k];if(n&&v&&clash.has(n))cls.push('clash');
+        h+=`<div class="${cls.join(' ')}" data-r="${r}" data-k="${k}">${n?`<span class="nm">${n}</span>`:''}${v||(n&&seen[n]?`<span class="gh">${seen[n]}</span>`:'')}</div>`}});
     $('fg').innerHTML=h;$('fg').classList.toggle('solved',st.solved);
     const [a,c]=F.rows[row];$('clue').innerHTML=`<b>${row+1}</b><span style="flex:1">${c}</span><small>${a.length} letters</small>`;
     $('solword').innerHTML='Oplossing: <b>'+F.rows.map((x,r)=>st.vals[r][pos[r]]||'·').join('')+'</b>';

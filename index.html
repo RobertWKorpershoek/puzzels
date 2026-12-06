@@ -100,7 +100,7 @@ a.book{display:flex;gap:14px;align-items:center;background:var(--paper);border-r
 </a>
 <a class="card" href="filippine.html">
  <svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="var(--paper)" stroke="var(--thin)" stroke-width="2"/><g fill="var(--paper)" stroke="var(--thin)" stroke-width="1.5"><rect x="14" y="12" width="11" height="11"/><rect x="25" y="12" width="11" height="11"/><rect x="25" y="25" width="11" height="11"/><rect x="36" y="25" width="11" height="11"/><rect x="47" y="25" width="11" height="11"/><rect x="25" y="38" width="11" height="11"/><rect x="36" y="38" width="11" height="11"/><rect x="14" y="51" width="11" height="11"/><rect x="25" y="51" width="11" height="11"/></g><g fill="#fff3c4" stroke="#f5b700" stroke-width="2"><rect x="25" y="12" width="11" height="11"/><rect x="25" y="25" width="11" height="11"/><rect x="25" y="38" width="11" height="11"/><rect x="25" y="51" width="11" height="11"/></g></svg>
- <div><h2>Filippine</h2><p>Omschrijvingen oplossen; de gele kolom geeft het oplossingswoord.</p><div class="st" id="st-f"></div></div>
+ <div><h2>Filippine</h2><p>Omschrijvingen oplossen; gelijke cijfers zijn gelijke letters.</p><div class="st" id="st-f"></div></div>
 </a>
 <p class="soon">Woordenlijst: OpenTaal</p>
 </div>
@@ -117,7 +117,7 @@ function status(gk,bk,el){
   document.getElementById(el).textContent=parts.join(' · ');
 }
 status('tect-game','tect-best','st-t');status('bin-game','bin-best','st-b');status('hashi-game','hashi-best','st-h');status('ck-game','ck-best','st-c');status('zee-game','zee-best','st-z');
-{let n=0;for(let i=0;i<30;i++){const s=get('fil-'+i);if(s&&s.solved)n++}document.getElementById('st-f').textContent=n?n+' van de 30 opgelost':'30 filippines in drie moeilijkheden';}status('hanjie-game','hanjie-best','st-j');
+{let n=0;for(let i=0;i<45;i++){const s=get('fil-'+i);if(s&&s.solved)n++}document.getElementById('st-f').textContent=n?n+' van de 45 opgelost':'45 filippines in drie moeilijkheden';}status('hanjie-game','hanjie-best','st-j');
 {const b=get('bee-day'),d=new Date(),t=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();document.getElementById('st-k').textContent=b&&b.day===t&&b.found.length?'Vandaag '+b.found.length+(b.found.length===1?' woord':' woorden')+' gevonden':'Korf van vandaag staat klaar';}
 {const d=new Date(),t=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),done=[];
  for(let k=1;k<=9;k++){const g=get('lingo-day-'+k);if(g&&g.seed===t&&g.done)done.push(k)}
