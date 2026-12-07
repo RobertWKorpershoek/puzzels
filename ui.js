@@ -27,7 +27,7 @@ const UI=(()=>{
   // ---------- bladen ----------
   function sheet(title,body){
     const d=document.createElement('dialog');d.className='sheet';d.setAttribute('aria-label',title);
-    d.innerHTML=`<div class="sh"><div class="shh"><h2>${title}</h2><button class="x" aria-label="Sluiten">×</button></div><div class="shb"></div></div>`;
+    d.innerHTML=`<div class="sh" tabindex="-1" autofocus><div class="shh"><h2>${title}</h2><button class="x" aria-label="Sluiten">×</button></div><div class="shb"></div></div>`;
     const b=d.querySelector('.shb');if(typeof body==='string')b.innerHTML=body;else if(body)b.append(body);
     d.querySelector('.x').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d)d.close()});
@@ -60,6 +60,10 @@ const UI=(()=>{
   }
 
   if(page==='index'||page==='boekje'){swUpdates();return {confirm,toast,sheet,open,fmt}}
+
+  // klok staat stil zolang er een blad open is (spelregels, niveau, menu); de pauzeknop werkt zoals altijd
+  let userPaused=!!window.PAUSED;
+  Object.defineProperty(window,'PAUSED',{configurable:true,get:()=>userPaused||!!document.querySelector('dialog.sheet[open]'),set:v=>{userPaused=!!v}});
 
   const header=document.querySelector('header');let meta=header&&header.querySelector('.meta');
   // bij Lingo en Bijenkorf is de code zelf de .meta: maak er een eigen balk omheen
@@ -237,6 +241,25 @@ const UI=(()=>{
       if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('bUndo')&&$('bUndo').click()}
     });
     board.addEventListener('focus',()=>{on=true;paint()});
+  }
+
+  // ---------- invoer altijd onder in beeld ----------
+  // Cijfers/toetsenbord blijven onderaan plakken; op een klein scherm wordt het bord wat kleiner
+  // zodat bord en invoer samen passen.
+  const DOCK={tectonic:['#pad','.acts'],codekraker:['#kb'],lingo:['#kb']}[page];
+  const dockEls=(DOCK||[]).map(q=>document.querySelector(q)).filter(Boolean);
+  if(dockEls.length){
+    const dk=document.createElement('div');dk.className='dock';dockEls[0].before(dk);dk.append(...dockEls);
+    const board=$('board');let fq=0;
+    const fit=()=>{fq=0;if(!board||page==='lingo'||(box&&box.classList.contains('zoom')))return;
+      board.style.width='';dk.style.position='static';
+      const r=board.getBoundingClientRect(),need=dk.getBoundingClientRect().bottom+scrollY+4-innerHeight;
+      dk.style.position='';
+      if(need>0&&r.height>0){const h=Math.max(r.height-need,r.height*.72);board.style.width=Math.floor(r.width*h/r.height)+'px'}};
+    const later=()=>{if(!fq)fq=requestAnimationFrame(fit)};
+    if(board)new MutationObserver(later).observe(board,{childList:true});
+    addEventListener('resize',later);later();
+    if(box)new MutationObserver(later).observe(box,{attributes:true,attributeFilter:['class']});
   }
 
   // ---------- eerste keer: spelregels ----------
