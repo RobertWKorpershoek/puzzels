@@ -1,6 +1,6 @@
 // Vergrootglas voor grote borden: het bord wordt groter en je schuift er met je vinger overheen.
 // Tikken werkt gewoon; vegen schuift het bord in plaats van te tekenen.
-function setupZoom(isBig){
+function setupZoom(isBig,defOn){
   const box=document.querySelector('.boardbox'),board=document.getElementById('board'),meta=document.querySelector('header .meta');
   if(!box||!board||!meta)return {};
   const st=document.createElement('style');
@@ -31,6 +31,6 @@ function setupZoom(isBig){
       window.dispatchEvent(new PointerEvent('pointerup',init));}
     t0=null},true);
   board.addEventListener('pointercancel',()=>{t0=null},true);
-  const refresh=()=>{const big=isBig();btn.hidden=!big;if(!big&&on)set(false);else if(big){let v=null;try{v=localStorage.getItem('zoom-'+location.pathname)}catch(e){}if(v==='1'&&!on)set(true)}};
+  const refresh=()=>{const big=isBig();btn.hidden=!big;if(!big&&on)set(false);else if(big){let v=null;try{v=localStorage.getItem('zoom-'+location.pathname)}catch(e){}if((v==='1'||(v===null&&defOn))&&!on)set(true)}};
   return {refresh,off:()=>set(false)};
 }

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zeeslag</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,13 +9,12 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
 <style>
 :root{--sea:light-dark(#d8ecfb,#17344d);--wave:light-dark(#6aa6d6,#4f8fc2);--hull:light-dark(#2b3445,#c9d2e3)}
 .board{display:grid;width:100%;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none}
 .cl{display:grid;place-items:center;font-weight:500;font-size:var(--fs);border-radius:4px;cursor:pointer}
-.cl.done{color:var(--thin)}.cl.over{color:var(--bad)}
+.cl.done{color:var(--thin);text-decoration:line-through;text-decoration-thickness:1.5px}.cl.over{color:var(--bad)}
 .z{aspect-ratio:1;background:var(--paper);border-radius:3px;position:relative;box-shadow:inset 0 0 0 1px var(--thin)}
 .z.w{background:var(--sea);box-shadow:none}
 .z.w::after{content:"";position:absolute;inset:30% 22%;background:radial-gradient(circle at 50% 120%,transparent 46%,var(--wave) 47% 60%,transparent 61%) 0 0/50% 100% repeat-x}
@@ -33,9 +32,12 @@
 .fleet i{width:14px;height:14px;background:var(--hull);display:block}
 .fleet span i:first-child{border-radius:7px 0 0 7px}.fleet span i:last-child{border-radius:0 7px 7px 0}.fleet span i:only-child{border-radius:50%}
 .fleet span.got i{background:var(--thin)}
+.fleet span.got{position:relative}.fleet span.got::after{content:'✓';position:absolute;right:-12px;top:-5px;font-size:12px;font-weight:700;color:var(--ok,#1f8a4c)}
+.fleet .fc{width:100%;text-align:center;font-size:13px;color:var(--mute);margin-top:-2px}
 .boardbox.zoom .cl[data-c]{position:sticky;top:0;z-index:2;background:var(--bg)}
 .boardbox.zoom .cl[data-r]{position:sticky;left:0;z-index:2;background:var(--bg)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Zeeslag</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
@@ -108,7 +110,7 @@ function render(){
   for(let a=0;a<n;a++){let rs=0,cs=0;for(let b=0;b<n;b++){if(g[a*n+b]===2)rs++;if(g[b*n+a]===2)cs++}
     $('rc'+a).className='cl'+(rs===P.rows[a]?' done':rs>P.rows[a]?' over':'');$('cc'+a).className='cl'+(cs===P.cols[a]?' done':cs>P.cols[a]?' over':'')}
   const f=found(),left={...f};
-  $('fleet').innerHTML=P.fleet.map(s=>{const got=left[s]>0;if(got)left[s]--;return `<span class="${got?'got':''}">${'<i></i>'.repeat(s)}</span>`}).join('');
+  let nGot=0;$('fleet').innerHTML=P.fleet.map(s=>{const got=left[s]>0;if(got){left[s]--;nGot++}return `<span class="${got?'got':''}" aria-label="schip van ${s}${got?', gevonden':''}">${'<i></i>'.repeat(s)}</span>`}).join('')+`<div class="fc">${nGot} van ${P.fleet.length} schepen gevonden</div>`;
 }
 function checkWin(){if(g.every((v,i)=>(v===2)===(P.sol[i]===1)))S.win()}
 let drag=null;
@@ -140,4 +142,5 @@ $('bReset').onclick=()=>{if(!P)return;hist.push(g.slice());g=g.map(()=>0);for(co
 let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;$('board').style.setProperty('--fs',Math.max(12,Math.min(18,w/(P.n+1)*.45))+'px')}}).observe($('board'));
 S.start();
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hanjie</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,14 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
 <style>
 .board{display:grid;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;font-size:var(--fs);line-height:1.05}
 .cl{display:flex;color:var(--ink);font-weight:500}
 .cl.col{flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:3px}
 .cl.rw{justify-content:flex-end;align-items:center;gap:.35em;padding-right:4px}
-.cl.done{color:var(--thin)}
+.cl.done{color:var(--thin);text-decoration:line-through;text-decoration-thickness:1.5px}
 .cl.alt{background:light-dark(#e9ecf1,#20242c)}
 .grid{grid-column:2;grid-row:2;display:grid;background:var(--ink);gap:1px;border:2px solid var(--ink);align-self:start}
 .c{background:var(--paper);display:grid;place-items:center}
@@ -27,7 +26,8 @@
 .boardbox.zoom #board>div:nth-child(1){position:sticky;top:0;left:0;z-index:3;background:var(--bg)}
 .boardbox.zoom #board>div:nth-child(2){position:sticky;top:0;z-index:2;background:var(--bg)}
 .boardbox.zoom #board>div:nth-child(3){position:sticky;left:0;z-index:2;background:var(--bg)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Hanjie</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
@@ -126,4 +126,5 @@ $('bReset').onclick=()=>{if(!P)return;hist.push(g.slice());g=g.map(()=>0);S.solv
 let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;build();render()}}).observe($('board'));
 S.start();
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

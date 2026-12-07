@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Binair</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);--accs:light-dark(#e3e9ff,#26305a);--bad:light-dark(#d9302c,#ff7a72);--badbg:light-dark(#fde7e6,#4a2020)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -52,7 +51,8 @@ label.tg input{width:20px;height:20px;accent-color:var(--acc)}
 details{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
 details li{color:var(--mute)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Binair</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
@@ -99,7 +99,7 @@ let P=null,vals=[],hist=[],secs=0,solved=false,tick=null,want=null;
 $('tabs').innerHTML=DIFFS.map(d=>`<button data-d="${d}" aria-pressed="false">${d}</button>`).join('');
 function msg(t){$('msg').textContent=t||''}
 function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')}
-function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(!solved&&!document.hidden){secs++;$('timer').textContent=fmt(secs);if(secs%5===0)save()}},1000)}
+function startTimer(){clearInterval(tick);tick=setInterval(()=>{if(!solved&&!document.hidden&&!window.PAUSED){secs++;$('timer').textContent=fmt(secs);if(secs%5===0)save()}},1000)}
 
 // ===== achtergrond-maker en voorraad =====
 let worker=null,wq=[],wbusy=null;
@@ -218,4 +218,5 @@ else newPuzzle(BLEVELS[store.get('bin-diff')]?store.get('bin-diff'):3);
 pump();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

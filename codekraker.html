@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Codekraker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,22 +9,21 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
 <style>
 .board{display:grid;gap:1px;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .k{aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:2px}
 .k.w{background:var(--paper);box-shadow:0 0 0 1px var(--ink)}
-.k .n{position:absolute;top:1px;left:2px;font-size:calc(var(--cs)*.26);color:var(--mute);line-height:1}
+.k .n{position:absolute;top:1px;left:2px;font-size:max(9px,calc(var(--cs)*.3));color:var(--mute);line-height:1}
 .k .l{font-weight:700;font-size:calc(var(--cs)*.56);text-transform:uppercase;color:var(--acc);line-height:1;margin-top:12%}
 .k.g .l{color:var(--ink)}
 .k.same{background:var(--accs)}
 .k.sel{background:light-dark(#c9d4ff,#33408a)}
 .k.bad .l{color:var(--bad)}
-.strip{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:2px 0 10px}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:2px 0 10px}
 .strip button{border:1.5px solid var(--thin);background:var(--paper);border-radius:6px;padding:2px 0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.strip button small{font-size:10px;color:var(--mute)}
-.strip button b{font-size:16px;text-transform:uppercase;color:var(--acc);min-height:18px}
+.strip button small{font-size:12px;color:var(--mute)}
+.strip button b{font-size:19px;text-transform:uppercase;color:var(--acc);min-height:18px}
 .strip button.g b{color:var(--ink)}
 .strip button[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
 .strip button.dup b{color:var(--bad)}
@@ -33,7 +32,8 @@
 .kb button{flex:1 1 0;max-width:42px;min-height:48px;border:0;border-radius:7px;background:light-dark(#e4e7ec,#2b303a);font-size:17px;font-weight:500;text-transform:uppercase;padding:0}
 .kb button.used{opacity:.35}
 .kb button.wide{max-width:64px;flex:1.5 1 0;font-size:16px}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Codekraker</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
@@ -74,7 +74,7 @@
 <script>
 {
 let P=null,as={},hist=[],sel=0,bad=null;
-const S=Shell({key:'ck',prefix:'C',reveal:()=>{as={...P.key};render()},big:p=>p.W>=11,worker:'codekraker-worker.js',generate,hasLevel:d=>!!CLEVELS[d],
+const S=Shell({key:'ck',prefix:'C',reveal:()=>{as={...P.key};render()},big:p=>p.W>=11,zoomDefault:true,worker:'codekraker-worker.js',generate,hasLevel:d=>!!CLEVELS[d],
   load:(p,st)=>{P=p;as=st&&st.as?st.as:{...p.given};hist=[];sel=0;bad=null;build();render()},
   state:()=>({as})});
 const rows=['qwertyuiop','asdfghjkl','zxcvbnm⌫'];
@@ -121,4 +121,5 @@ $('bReset').onclick=()=>{if(!P)return;hist.push({...as});as={...P.given};S.solve
 new ResizeObserver(()=>{if(P){const b=$('board');b.style.setProperty('--cs',(Math.min(b.clientWidth,P.W*44)/P.W)+'px')}}).observe($('board'));
 S.start();
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

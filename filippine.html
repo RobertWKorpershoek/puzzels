@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Filippine</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
 <style>
 .clue{background:var(--paper);border-radius:12px;padding:10px 14px;min-height:64px;margin:8px 0 10px;display:flex;gap:10px;align-items:center;font-size:17px}
@@ -42,7 +41,8 @@
 .tiles a.done{box-shadow:inset 0 0 0 2px #2f9e44}.tiles a.done small{color:#2f9e44}
 .tiles a.busy small{color:var(--acc)}
 .allclues{font-size:14px}.allclues ol{padding-left:22px;margin:6px 0}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Filippine</h1><div class="meta"><span id="code"></span><span class="timer" id="timer"></span></div></header>
@@ -131,8 +131,9 @@ if(idx===null||!FIL[idx]){ // overzicht
   size();draw();addEventListener('resize',()=>{size();draw()});
   $('timer').textContent=fmt(st.secs);
   if(st.solved)win(true);
-  else tick=setInterval(()=>{if(!document.hidden){st.secs++;$('timer').textContent=fmt(st.secs);if(st.secs%5===0)save()}},1000);
+  else tick=setInterval(()=>{if(!document.hidden&&!window.PAUSED){st.secs++;$('timer').textContent=fmt(st.secs);if(st.secs%5===0)save()}},1000);
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

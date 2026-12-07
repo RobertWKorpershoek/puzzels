@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Letterbijenkorf</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);--honey:#f5b700;--hex:light-dark(#e4e7ec,#2b303a)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -28,6 +27,7 @@ h1{font-size:28px;line-height:1.05;margin:0 0 2px;font-weight:700}
 .rank{display:flex;align-items:center;gap:10px;font-size:14px}
 .rank b{min-width:96px}
 .bar{flex:1;height:8px;border-radius:4px;background:var(--thin);position:relative}
+.next{font-size:13px;color:var(--mute);margin-top:2px;min-height:20px}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--honey);border-radius:4px}
 .found{background:var(--paper);border-radius:12px;padding:10px 12px;margin:12px 0;min-height:48px;font-size:14px;color:var(--mute)}
 .found summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
@@ -51,12 +51,14 @@ h1{font-size:28px;line-height:1.05;margin:0 0 2px;font-weight:700}
 details.rules{margin-top:18px;background:var(--paper);border-radius:12px;padding:4px 16px;font-size:15px}
 details.rules summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:pointer}
 details.rules li,details.rules p{color:var(--mute)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Letterbijenkorf</h1><div class="meta" id="code"></div></header>
 <div class="modes"><button id="mDay" aria-pressed="true">Van vandaag</button><button id="mFree" aria-pressed="false">Vrij spelen</button></div>
 <div class="rank"><b id="rank">Beginner</b><div class="bar"><i id="barI" style="width:0"></i></div><span id="pts">0</span></div>
+<div class="next" id="next"></div>
 <details class="found" id="found"><summary id="foundSum">Nog geen woorden gevonden</summary><div class="list" id="list"></div></details>
 <div class="word" id="word" aria-live="polite"></div>
 <div class="msg" id="msg" aria-live="polite"></div>
@@ -108,7 +110,8 @@ function draw(){
   const pos=[[50,50],[50,17],[79,33.5],[79,66.5],[50,83],[21,66.5],[21,33.5]];
   $('hive').innerHTML=[G.mid,...outer].map((c,i)=>`<button class="${i?'':'mid'}" data-c="${c}" style="left:${pos[i][0]}%;top:${pos[i][1]}%">${c}</button>`).join('');
   const s=score(),f=G.max?s/G.max:0;let r=RANKS[0][1];for(const [t,n] of RANKS)if(f>=t)r=n;
-  $('rank').textContent=r;$('pts').textContent=s;$('barI').style.width=Math.min(100,f*100)+'%';
+  $('rank').textContent=r;$('pts').textContent=s+(s===1?' punt':' punten');
+  {const nx=RANKS.find(([t])=>f<t);$('next').textContent=G.given?'Oplossing getoond':nx?`Nog ${Math.max(1,Math.ceil(nx[0]*G.max-s))} ${Math.ceil(nx[0]*G.max-s)===1?'punt':'punten'} tot ${nx[1]}`:'Hoogste rang bereikt!'}$('barI').style.width=Math.min(100,f*100)+'%';
   const fs=G.found.slice().sort();
   $('foundSum').textContent=G.found.length?`${G.found.length} ${G.found.length===1?'woord':'woorden'} gevonden`+(G.given?' (oplossing getoond)':''):'Nog geen woorden gevonden';
   let html=fs.map(w=>`<span class="${new Set(w).size===7?'pg':''}${CORE.has(w)?'':' ex'}">${w}</span>`).join('');
@@ -134,8 +137,8 @@ $('hive').addEventListener('click',e=>{const b=e.target.closest('button');if(b)a
 $('bDel').onclick=()=>{cur=cur.slice(0,-1);drawWord()};
 $('bShuf').onclick=()=>{for(let i=outer.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[outer[i],outer[j]]=[outer[j],outer[i]]}draw()};
 $('bEnter').onclick=enter;
-$('bGive').onclick=()=>{if(G.given)return;if(!confirmGive())return;G.given=true;save();draw();$('found').open=true};
-let giveArm=0;function confirmGive(){if(Date.now()-giveArm<3000)return true;giveArm=Date.now();msg('Tik nog een keer om de oplossing te tonen.');return false}
+$('bGive').onclick=()=>{if(G.given)return;const go=()=>{G.given=true;save();draw();$('found').open=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close())};
+  if(typeof UI!=='undefined')UI.confirm({title:'Oplossing tonen?',text:'Je ziet dan alle woorden van deze korf. De korf telt daarna als "met oplossing".',ok:'Toon oplossing',cancel:'Toch niet'}).then(ok=>ok&&go());else go()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'){enter();e.preventDefault()}else if(e.key==='Backspace'){cur=cur.slice(0,-1);drawWord();e.preventDefault()}
   else if(/^[a-zA-Z]$/.test(e.key)){const c=e.key.toLowerCase();if(G.letters.includes(c))add(c)}});
@@ -146,4 +149,5 @@ $('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^K
 if(store.get('bee-last')==='free'&&store.get('bee-free'))open(store.get('bee-free').idx,false);else open(dayIdx(),true);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

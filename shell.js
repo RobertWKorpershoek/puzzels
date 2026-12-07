@@ -13,7 +13,7 @@ function Shell(o){
   let tick=null,want=null,worker=null,wq=[],wbusy=null;
   $('tabs').innerHTML=DIFFS.map(d=>`<button data-d="${d}" aria-pressed="false">${d}</button>`).join('');
   S.msg=t=>{$('msg').textContent=t||''};
-  S.startTimer=()=>{clearInterval(tick);tick=setInterval(()=>{if(!S.solved&&!document.hidden){S.secs++;$('timer').textContent=fmt(S.secs);if(S.secs%5===0)S.save()}},1000)};
+  S.startTimer=()=>{clearInterval(tick);tick=setInterval(()=>{if(!S.solved&&!document.hidden&&!window.PAUSED){S.secs++;$('timer').textContent=fmt(S.secs);if(S.secs%5===0)S.save()}},1000)};
   try{worker=new Worker(o.worker);worker.onmessage=e=>{const j=wbusy;wbusy=null;j.done(e.data.p);pump()};
     worker.onerror=()=>{worker=null;if(wbusy){const j=wbusy;wbusy=null;wq.unshift(j);pump()}}}catch(e){worker=null}
   function pump(){
@@ -60,7 +60,7 @@ function Shell(o){
     S.newPuzzle(+m[1],+m[2]);$('codeIn').value='';
   };
   S.start=()=>{
-    if(o.big&&typeof setupZoom==='function')S.zoom=setupZoom(()=>!!S.P&&o.big(S.P));
+    if(o.big&&typeof setupZoom==='function')S.zoom=setupZoom(()=>!!S.P&&o.big(S.P),o.zoomDefault);
     if(BK){BK.chrome(()=>{if(S.solved||!S.P)return;S.help=true;o.reveal();S.win()});const st=BK.load();if(st&&st.puzzle)S.load(st.puzzle,st);else S.newPuzzle(BK.diff,BK.seed);pump();return}
     const sg=store.get(GK);
     if(sg&&sg.puzzle&&o.hasLevel(sg.puzzle.diff))S.load(sg.puzzle,sg);

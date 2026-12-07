@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hashi</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
 <style>
 .board{width:100%;background:var(--paper);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
@@ -24,7 +23,8 @@
 .br{stroke:var(--acc);stroke-width:.07;stroke-linecap:round}
 .br.bad{stroke:var(--bad)}
 .dot{fill:var(--thin)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Hashi</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
@@ -115,4 +115,5 @@ $('bHint').onclick=()=>{if(S.solved)return;let k=val.findIndex((v,k)=>v>P.sol[k]
 $('bReset').onclick=()=>{if(!P)return;hist.push(val.slice());val=val.map(()=>0);S.solved=false;S.secs=0;$('over').hidden=true;render();S.save()};
 S.start();
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>

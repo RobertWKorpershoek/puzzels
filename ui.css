@@ -1,0 +1,83 @@
+/* Gedeelde verbeteringen voor alle schermen: eigen lettertype, bladen (menu, niveau, spelregels),
+   pauze, bevestigingen, meldingen en feestje bij het oplossen. Wordt na de eigen stijl van een pagina geladen. */
+@font-face{font-family:Lexend;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lexend-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Lexend;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/lexend-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Lexend;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format('woff2')}
+:root{--bad:light-dark(#d9302c,#ff7a72);--badbg:light-dark(#fde7e6,#4a2020);--accs:light-dark(#e3e9ff,#26305a);--ok:light-dark(#1f8a4c,#5fd394)}
+
+/* terugknop: groter en beter zichtbaar */
+.back{min-height:44px!important;font-size:15px!important;font-weight:500;color:var(--ink)!important;padding-right:12px;margin-left:-2px}
+
+/* kopregel: titel links, knoppen rechts */
+header{align-items:center!important}
+.meta{gap:6px!important}
+.ibtn{min-width:40px;min-height:40px;border:1.5px solid var(--thin);background:var(--paper);border-radius:10px;display:inline-grid;place-items:center;padding:0;color:var(--ink);font:500 14px Lexend,system-ui,sans-serif;cursor:pointer}
+.ibtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn{min-height:40px;border:1.5px solid var(--thin);background:var(--paper);border-radius:10px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;color:var(--ink);cursor:pointer;font:inherit}
+.tbtn svg{width:14px;height:14px;fill:currentColor;opacity:.6}
+.tbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tbtn[aria-pressed=true] .timer{color:var(--paper)}
+.code-hidden{display:none!important}
+
+/* niveaukeuze als compacte knop */
+.lvlbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:8px 0 10px;padding:0 12px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);color:var(--ink);font:500 15px Lexend,system-ui,sans-serif;cursor:pointer}
+.lvlbtn small{color:var(--mute);font-weight:400;font-size:13px}
+.lvlbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+dialog .tabs{margin:4px 0 6px!important}
+.tabs button{position:relative}
+.tabs button .dn{position:absolute;top:1px;right:4px;font-size:10px;color:var(--ok)}
+.tabs button[aria-pressed=true] .dn{color:var(--paper)}
+
+/* bladen (dialog) */
+dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -10px 40px -10px rgba(0,0,0,.4)}
+dialog.sheet::backdrop{background:rgba(10,12,16,.45)}
+dialog.sheet[open]{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:640px){dialog.sheet{margin:auto;border-radius:18px}}
+.sh{padding:16px 18px calc(18px + env(safe-area-inset-bottom));overflow:auto;max-height:88vh}
+.shh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.shh h2{margin:0;font-size:21px}
+.shh .x{min-width:40px;min-height:40px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--mute);cursor:pointer;border-radius:10px}
+.sh .lab{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.sh p{margin:6px 0;color:var(--mute);font-size:15px}
+.sh ul,.sh ol{padding-left:20px;margin:6px 0}
+.sh li{color:var(--mute);margin:4px 0;font-size:15px}
+.sh li b{color:var(--ink)}
+.sh .row{margin-top:6px!important}
+.sh label.tg{color:var(--ink)!important;font-size:15px!important}
+.sh .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bigcode{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.bigcode b{font-size:22px;letter-spacing:.04em;user-select:all}
+.sbtns{display:flex;gap:8px;flex-wrap:wrap}
+.sbtns .btn{flex:1 1 120px}
+.sh .danger{color:var(--bad)!important;border-color:color-mix(in srgb,var(--bad) 40%,transparent)!important}
+.confirm-acts{display:flex;gap:8px;margin-top:16px}
+.confirm-acts .btn{flex:1;min-height:48px}
+
+/* pauze */
+.pausebox{position:absolute;inset:-4px;z-index:5;display:grid;place-items:center;background:var(--bg);border-radius:10px;text-align:center}
+.pausebox[hidden]{display:none}
+.pausebox h2{margin:0 0 4px;font-size:28px}
+.pausebox p{margin:0 0 14px;color:var(--mute)}
+
+/* melding onderin */
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 16px;font-size:15px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center;max-width:calc(100% - 28px)}
+.toast button{border:0;background:transparent;color:inherit;font:700 15px Lexend,system-ui;text-decoration:underline;cursor:pointer;min-height:36px}
+
+/* feestje bij het oplossen */
+.over .rec{font-weight:700;color:var(--ok);margin:-6px 0 12px}
+.over .sub2{font-size:13px;color:var(--mute);margin:-8px 0 12px}
+.over>div{background:var(--paper);border-radius:16px;padding:18px 22px;box-shadow:0 14px 40px -12px rgba(0,0,0,.45);max-width:100%}
+.over:not([hidden])>div{animation:popin .35s ease-out}
+@keyframes popin{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+
+/* toetsenbordbediening */
+.kfocus{outline:3px solid var(--acc)!important;outline-offset:-3px;z-index:2;position:relative}
+.isl.kfocus{outline:none!important}
+.isl.kfocus circle{stroke:var(--acc);stroke-width:.14}
+#board:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+.acts button small{display:block;font-size:10px;color:var(--mute);margin-top:-2px}

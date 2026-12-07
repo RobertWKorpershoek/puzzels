@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lingo</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16181d">
@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="Puzzels">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#121418);--paper:light-dark(#ffffff,#1c1f26);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#6b7080,#9aa0ad);--thin:light-dark(#cfd3da,#3a3f4b);--acc:light-dark(#2447e8,#7d95ff);
  --blue:#1f3fb4;--hit:#d9302c;--near:#f5b700;--miss:light-dark(#8a90a0,#4a505e);--key:light-dark(#e4e7ec,#2b303a)}
@@ -31,7 +30,7 @@ h1{font-size:30px;line-height:1.05;margin:0 0 2px;font-weight:700}
 .modes button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--thin);background:var(--paper);font-size:14px;font-weight:500}
 .modes button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .boardbox{position:relative}
-.board{display:grid;gap:5px;background:var(--blue);padding:8px;border-radius:12px;margin:0 auto;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.board{display:grid;gap:5px;background:var(--paper);padding:8px;border-radius:12px;box-shadow:0 0 0 1.5px var(--thin) inset!important;margin:0 auto;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
 .row{display:grid;gap:5px}
 .row.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -43,6 +42,8 @@ h1{font-size:30px;line-height:1.05;margin:0 0 2px;font-weight:700}
 .tile.near{color:#16181d}
 .tile span{position:relative}
 .tile.miss{background:#2a4bc8}
+.tile.empty{background:light-dark(#eef1fb,#20263a);box-shadow:inset 0 0 0 1.5px light-dark(#d5dcf3,#2f3756)}
+.daynote{font-size:13px;color:var(--mute);margin:-6px 0 10px;text-align:center}
 .tile.flip{animation:flip .35s both}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .over{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 84%,transparent);border-radius:12px;text-align:center;padding:16px}
@@ -70,13 +71,15 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:500;cursor:p
 details li,details p{color:var(--mute)}
 .lg{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:3px;vertical-align:-4px;background:#2a4bc8;position:relative}
 .lg.hit{background:var(--hit)}.lg.near::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--near)}
-</style></head><body>
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
 <div class="wrap">
 <a class="back" href="./">‹ Alle puzzels</a>
 <header><h1>Lingo</h1><div class="meta" id="code"></div></header>
 <div class="lvl">Niveau 1–3: 5 letters · 4–6: 6 letters · 7–9: 7 letters</div>
 <div class="tabs" id="tabs"></div>
 <div class="modes"><button id="mDay" aria-pressed="true">Woord van vandaag</button><button id="mFree" aria-pressed="false">Vrij spelen</button></div>
+<div class="daynote" id="daynote"></div>
 <div class="boardbox"><div class="board" id="board" aria-label="Speelbord"></div>
 <div class="over" id="over" hidden><div id="overin"></div></div></div>
 <div class="msg" id="msg" aria-live="polite"></div>
@@ -134,7 +137,9 @@ function draw(anim){
   const n=G.answer.length,b=$('board');
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===G.d));
   $('mDay').setAttribute('aria-pressed',G.daily);$('mFree').setAttribute('aria-pressed',!G.daily);
-  $('code').textContent=G.daily?'Vandaag · niveau '+G.d:'L'+G.d+'-'+G.seed;
+  $('code').textContent=G.daily?'':'L'+G.d+'-'+G.seed;
+  {const t=today(),done=[1,2,3,4,5,6,7,8,9].filter(k=>{const x=store.get('lingo-day-'+k);return x&&x.seed===t&&x.done});
+   $('daynote').textContent=G.daily?`Woord van vandaag voor niveau ${G.d} (${n} letters). Elk niveau heeft een eigen woord`+(done.length?`; vandaag gespeeld: ${done.join(', ')}.`:'.'):`Vrij spelen: oefenwoorden op niveau ${G.d}, zo vaak als je wilt.`}
   b.style.maxWidth=(n*52+16)+'px';
   const kn=known();let html='';
   for(let r=0;r<TRIES;r++){
@@ -142,7 +147,7 @@ function draw(anim){
     const g=G.guesses[r];
     if(g){const s=score(g,G.answer);for(let i=0;i<n;i++)html+=`<div class="tile ${s[i]}${anim&&r===G.guesses.length-1?' flip':''}" style="${anim&&r===G.guesses.length-1?`animation-delay:${i*.12}s`:''}"><span>${g[i]}</span></div>`}
     else if(r===G.guesses.length&&!G.done){for(let i=0;i<n;i++){const c=cur[i];html+=`<div class="tile${c?'':' ghost'}${i===cur.length?' cur':''}"><span>${c||kn[i]||''}</span></div>`}}
-    else for(let i=0;i<n;i++)html+='<div class="tile"></div>';
+    else for(let i=0;i<n;i++)html+='<div class="tile empty"></div>';
     html+='</div>';
   }
   b.innerHTML=html;
@@ -200,4 +205,5 @@ const last=store.get('lingo-last')||{d:1,mode:'day'};
 if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(last.d,'day')}else newGame(last.d,'day');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script></body></html>
+</script><script src="ui.js"></script>
+</body></html>
