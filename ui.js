@@ -275,7 +275,7 @@ const UI=(()=>{
     if(!('serviceWorker' in navigator))return;
     const had=!!navigator.serviceWorker.controller;let shownT=false;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||shownT)return;shownT=true;
-      toast('Er is een nieuwe versie van de app.','Verversen',()=>location.reload(),0)});
+      toast('Nieuwe versie beschikbaar','Verversen',()=>location.reload(),0)});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
   }
   return {confirm,toast,sheet,open,pause,resume,fmt};

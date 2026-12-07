@@ -93,3 +93,9 @@ header .meta{flex:0 0 auto}
 /* invoer plakt onderaan het scherm */
 .dock{position:sticky;bottom:0;z-index:4;background:var(--bg);margin:0 -14px;padding:8px 14px calc(6px + env(safe-area-inset-bottom))}
 .dock>.acts{margin-top:4px}
+
+/* melding: volle breedte bovenin, knop als echte knop (dekt de invoer onderaan niet af) */
+.toast{left:14px!important;right:14px;top:calc(12px + env(safe-area-inset-top));bottom:auto!important;transform:none!important;margin:0 auto;width:auto;max-width:532px;justify-content:space-between;padding:10px 10px 10px 16px!important;animation:tdown .2s ease-out}
+.toast span{flex:1 1 auto}
+.toast button{flex:0 0 auto;white-space:nowrap;text-decoration:none!important;background:var(--paper)!important;color:var(--ink)!important;border-radius:9px;padding:0 14px!important;min-height:40px!important;font:500 15px Lexend,system-ui!important}
+@keyframes tdown{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
