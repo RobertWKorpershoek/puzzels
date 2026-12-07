@@ -43,6 +43,7 @@ h1{font-size:30px;line-height:1.05;margin:0 0 2px;font-weight:700}
 .tile span{position:relative}
 .tile.miss{background:#2a4bc8}
 .tile.empty{background:light-dark(#eef1fb,#20263a);box-shadow:inset 0 0 0 1.5px light-dark(#d5dcf3,#2f3756)}
+.lingo-daily .lvlbtn{display:none!important}
 .daynote{font-size:13px;color:var(--mute);margin:-6px 0 10px;text-align:center}
 .tile.flip{animation:flip .35s both}
 @keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
@@ -94,7 +95,8 @@ details li,details p{color:var(--mute)}
 <li>Raad het woord in 6 beurten. De eerste letter krijg je cadeau, en letters die je al goed hebt staan vaag voorgevuld.</li>
 <li><span class="lg hit"></span> rood vierkant: goede letter op de goede plek. <span class="lg near"></span> geel rondje: de letter zit erin, maar op een andere plek.</li>
 <li>Alleen bestaande woorden tellen. IJ zijn hier twee letters (i + j).</li>
-<li>Woord van vandaag: per niveau hetzelfde woord voor iedereen, ook offline. Zo kunnen jullie vergelijken.</li>
+<li>Woord van vandaag: één woord van 5 letters (niveau 2), voor iedereen hetzelfde, ook offline. Zo kunnen jullie vergelijken. Elke nacht om 0:00 komt er een nieuw woord.</li>
+<li>Vrij spelen: oefenwoorden op elk niveau (1–3: 5 letters, 4–6: 6 letters, 7–9: 7 letters), zo vaak je wilt.</li>
 </ul>
 <p style="font-size:12px">Woordenlijst: OpenTaal (opentaal.org, BSD/CC BY 3.0). Keuze van de oplossingen op basis van FrequencyWords door Hermit Dave (CC BY-SA 4.0).</p>
 </details>
@@ -105,7 +107,7 @@ details li,details p{color:var(--mute)}
 const $=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const LEN=d=>d<=3?5:d<=6?6:7,TRIES=6;
+const LEN=d=>d<=3?5:d<=6?6:7,TRIES=6,DAILY=2; // het woord van vandaag is voor iedereen niveau 2
 const ALLOWED={},ANS={};for(const n of [5,6,7])ALLOWED[n]=new Set(LW_ALLOWED[n].split(' '));for(const k in LW_ANSWERS)ANS[k]=LW_ANSWERS[k].split(' ');
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const pick=(d,seed)=>{const r=mulberry32(seed*31+d);r();return ANS[d][Math.floor(r()*ANS[d].length)]};
@@ -118,7 +120,7 @@ $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(k=>k==='⏎'?'<butto
 function msg(t){$('msg').textContent=t||''}
 function newGame(d,mode,seed){
   const daily=mode==='day';
-  if(daily)seed=today();else if(seed==null)seed=1+Math.floor(Math.random()*99999);
+  if(daily){seed=today();d=DAILY}else if(seed==null)seed=1+Math.floor(Math.random()*99999);
   const key=daily?'lingo-day-'+d:null,prev=key&&store.get(key);
   if(prev&&prev.seed===seed){G=prev}
   else G={d,seed,daily,answer:pick(d,seed),guesses:[],done:false,won:false};
@@ -138,8 +140,8 @@ function draw(anim){
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===G.d));
   $('mDay').setAttribute('aria-pressed',G.daily);$('mFree').setAttribute('aria-pressed',!G.daily);
   $('code').textContent=G.daily?'':'L'+G.d+'-'+G.seed;
-  {const t=today(),done=[1,2,3,4,5,6,7,8,9].filter(k=>{const x=store.get('lingo-day-'+k);return x&&x.seed===t&&x.done});
-   $('daynote').textContent=G.daily?`Woord van vandaag voor niveau ${G.d} (${n} letters). Elk niveau heeft een eigen woord`+(done.length?`; vandaag gespeeld: ${done.join(', ')}.`:'.'):`Vrij spelen: oefenwoorden op niveau ${G.d}, zo vaak als je wilt.`}
+  document.body.classList.toggle('lingo-daily',G.daily);
+  $('daynote').textContent=G.daily?'Eén woord van 5 letters, voor iedereen hetzelfde. Morgen weer een nieuw woord.':`Vrij spelen op niveau ${G.d} (${n} letters), zo vaak je wilt.`;
   b.style.maxWidth=(n*52+16)+'px';
   const kn=known();let html='';
   for(let r=0;r<TRIES;r++){
@@ -164,12 +166,12 @@ function showEnd(){
   setTimeout(()=>{$('over').hidden=false;$('bNext').onclick=()=>newGame(G.d,'free')},G._anim?G.answer.length*120+400:0);G._anim=false;
 }
 function record(won,tries){
-  const s=store.get('lingo-stats')||{},k=G.d,x=s[k]||{played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]};
+  const s=store.get('lingo-stats')||{},k=G.daily?'day':'free'+G.d,x=s[k]||{played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]};
   x.played++;if(won){x.won++;x.streak++;x.best=Math.max(x.best,x.streak);x.dist[tries-1]++}else x.streak=0;
   s[k]=x;store.set('lingo-stats',s);
 }
 function stats(){
-  const x=(store.get('lingo-stats')||{})[G.d]||{played:0,won:0,streak:0,best:0};
+  const x=(store.get('lingo-stats')||{})[G.daily?'day':'free'+G.d]||{played:0,won:0,streak:0,best:0};
   $('stats').innerHTML=`<div><b>${x.played}</b>gespeeld</div><div><b>${x.played?Math.round(100*x.won/x.played):0}%</b>geraden</div><div><b>${x.streak}</b>reeks</div><div><b>${x.best}</b>beste reeks</div>`;
 }
 function type(k){
@@ -194,15 +196,15 @@ function submit(){
 $('kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)type(b.dataset.k)});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'){type('enter');e.preventDefault()}else if(e.key==='Backspace'){type('back');e.preventDefault()}else if(/^[a-zA-Z]$/.test(e.key))type(e.key.toLowerCase())});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newGame(+b.dataset.d,G&&!G.daily?'free':'day')});
-$('mDay').onclick=()=>newGame(G.d,'day');
-$('mFree').onclick=()=>{const f=store.get('lingo-free');if(f&&f.d===G.d&&!f.done){G=f;cur='';draw()}else newGame(G.d,'free')};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,f=store.get('lingo-free');if(f&&f.d===d&&!f.done){G=f;cur='';draw()}else newGame(d,'free')});
+$('mDay').onclick=()=>newGame(DAILY,'day');
+$('mFree').onclick=()=>{const f=store.get('lingo-free');if(f&&!f.done){G=f;cur='';draw()}else newGame(f?f.d:G.d,'free')};
 $('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^L?\s*([1-9])\s*-\s*(\d{1,6})$/);
   if(!m){msg('Ongeldige code. Voorbeeld: L5-48213');return}newGame(+m[1],'free',+m[2]);$('codeIn').value=''};
 new ResizeObserver(()=>{if(G){const b=$('board'),n=G.answer.length;b.style.setProperty('--fs',Math.round(b.clientWidth/n*.5)+'px')}}).observe($('board'));
 
 const last=store.get('lingo-last')||{d:1,mode:'day'};
-if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(last.d,'day')}else newGame(last.d,'day');
+if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(DAILY,'day')}else newGame(DAILY,'day');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script><script src="ui.js"></script>

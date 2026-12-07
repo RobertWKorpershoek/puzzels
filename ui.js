@@ -143,11 +143,10 @@ const UI=(()=>{
     tabs.before(lvlBtn);
     const p=document.createElement('p');p.textContent=lvl?lvl.textContent.replace('Niveau (1 = makkelijk, 9 = zwaarst)','1 is makkelijk, 9 is het zwaarst.'):'';
     lvlSheet.body.append(p,tabs);if(lvl)lvl.remove();
-    if(page==='lingo'){const q=document.createElement('p');q.textContent='Elk niveau heeft zijn eigen woord van vandaag. ✓ = vandaag al gespeeld.';lvlSheet.body.append(q)}
+    if(page==='lingo'){const q=document.createElement('p');q.textContent='Het niveau geldt voor Vrij spelen. Het woord van vandaag is voor iedereen niveau 2.';lvlSheet.body.append(q)}
     const upd=()=>{const b=tabs.querySelector('[aria-pressed=true]');lvlBtn.innerHTML=`Niveau ${b?b.dataset.d:'–'} <small>${page==='lingo'?'':'· wijzig'}</small>${ICON.down}`};
     new MutationObserver(upd).observe(tabs,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});upd();
     lvlBtn.onclick=()=>{
-      if(page==='lingo'){const t=today();tabs.querySelectorAll('button').forEach(b=>{b.querySelector('.dn')?.remove();const g=get('lingo-day-'+b.dataset.d);if(g&&g.seed===t&&g.done)b.insertAdjacentHTML('beforeend','<span class="dn" aria-label="gespeeld">✓</span>')})}
       open(lvlSheet)};
     tabs.addEventListener('click',()=>setTimeout(()=>lvlSheet.open&&lvlSheet.close(),0));
   }

@@ -90,7 +90,7 @@ details a{color:var(--acc)}
 </section>
 
 <section id="todaySec"><h2 class="sec">Vandaag</h2>
-<a class="card" href="lingo.html"><svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="#1f3fb4"/><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle" fill="#fff"><rect x="8" y="24" width="17" height="24" rx="2" fill="#d9302c"/><rect x="27.5" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><circle cx="36" cy="36" r="8.5" fill="#f5b700"/><rect x="47" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><text x="16.5" y="41">L</text><text x="36" y="41" fill="#16181d">I</text><text x="55.5" y="41">N</text></g></svg><div><h3>Lingo</h3><p>Raad het woord in zes beurten.</p><div class="st" id="st-l"></div></div></a>
+<a class="card" href="lingo.html"><svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="8" fill="#1f3fb4"/><g font-family="Lexend,system-ui" font-weight="700" font-size="15" text-anchor="middle" fill="#fff"><rect x="8" y="24" width="17" height="24" rx="2" fill="#d9302c"/><rect x="27.5" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><circle cx="36" cy="36" r="8.5" fill="#f5b700"/><rect x="47" y="24" width="17" height="24" rx="2" fill="#2a4bc8"/><text x="16.5" y="41">L</text><text x="36" y="41" fill="#16181d">I</text><text x="55.5" y="41">N</text></g></svg><div><h3>Lingo</h3><p>Eén woord van de dag, voor iedereen hetzelfde.</p><div class="st" id="st-l"></div></div></a>
 <a class="card" href="bijenkorf.html"><svg class="ic" viewBox="0 0 72 72" aria-hidden="true"><g stroke="var(--bg)" stroke-width="2"><path d="M27 36l4.5-7.8h9L45 36l-4.5 7.8h-9z" fill="#f5b700"/><g fill="var(--thin)"><path d="M27 20.4l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M27 51.6l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 28.2l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M13.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/><path d="M40.5 43.8l4.5-7.8h9l4.5 7.8-4.5 7.8h-9z"/></g></g><g font-family="Lexend,system-ui" font-weight="700" font-size="10" text-anchor="middle" fill="var(--ink)"><text x="36" y="39.5">B</text><text x="36" y="24">IJ</text></g></svg><div><h3>Letterbijenkorf</h3><p>Zoveel mogelijk woorden met 7 letters.</p><div class="st" id="st-k"></div></div></a>
 </section>
 
@@ -136,8 +136,8 @@ for(const [page,name,key,id] of GAMES){
  const el=$('st-f');if(n){el.textContent=n+' van 45 opgelost'}else{el.textContent='45 puzzels';el.classList.add('new')}
  if(busy!==null)cont.push({page:'filippine',href:'filippine.html?f='+busy,name:'Filippine',sub:'Bezig met een filippine'})}
 {const b=get('bee-day'),t=today();$('st-k').textContent=b&&b.day===t&&b.found.length?'Vandaag '+b.found.length+(b.found.length===1?' woord':' woorden')+' gevonden':'Korf van vandaag staat klaar'}
-{const t=today(),done=[];for(let k=1;k<=9;k++){const g=get('lingo-day-'+k);if(g&&g.seed===t&&g.done)done.push(k)}
- $('st-l').textContent=done.length?'Vandaag gespeeld: niveau '+done.join(', '):'Woord van vandaag staat klaar'}
+{const g=get('lingo-day-2'),t=today();
+ $('st-l').textContent=g&&g.seed===t&&g.done?(g.won?'Vandaag geraden in '+g.guesses.length+(g.guesses.length===1?' beurt':' beurten'):'Vandaag niet geraden, morgen een nieuw woord'):g&&g.seed===t&&g.guesses.length?'Bezig: '+g.guesses.length+' van 6 beurten':'Woord van vandaag staat klaar'}
 cont.sort((a,b)=>(b.secs||0)-(a.secs||0));if(cont.length>3)cont.length=3;
 if(cont.length){$('contSec').hidden=false;
   $('cont').innerHTML=cont.map(c=>`<a class="cont" href="${c.href||c.page+'.html'}">${ICONS[c.page].replace('class="ic"','class="ic"')}<div><b>${c.name}</b><span>${c.sub}</span></div><i>Verder ›</i></a>`).join('')}
