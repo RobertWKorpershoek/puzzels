@@ -2,7 +2,8 @@
 // zijn knoppen dan al. Zonder de spellen zelf aan te passen regelt dit:
 // - niveaukeuze achter één knop, spelregels achter ⓘ (eerste keer vanzelf open), menu ⋯ met delen,
 //   code invoeren en instellingen
-// - bevestigen voordat je een lopende puzzel weggooit (niveau, nieuwe puzzel, opnieuw, code)
+// - bevestigen voordat je een lopende puzzel weggooit (nieuwe puzzel, opnieuw, code);
+//   van niveau wisselen hoeft niet, want elk niveau bewaart zijn eigen puzzel
 // - pauzeknop op de timer, "+30 s" bij Hint, feestje en record bij het oplossen, statistieken
 // - pijltjes + spatie op borden zonder eigen toetsenbordbediening
 // - melding als er een nieuwe versie van de app is
@@ -171,7 +172,6 @@ const UI=(()=>{
   }
   if(page!=='lingo'&&page!=='bijenkorf'){
     const lose={title:'Puzzel weggooien?',text:'Je bent nog bezig. Als je verdergaat, ben je deze puzzel kwijt.',ok:'Ja, weggooien',cancel:'Verder puzzelen'};
-    guard(tabs,'button',{skip:t=>t.getAttribute('aria-pressed')==='true',ask:t=>({...lose,title:'Naar niveau '+t.dataset.d+'?'})});
     guard($('bNew'),null,{ask:()=>({...lose,title:'Nieuwe puzzel?'})});
     guard($('bLoad'),null,{ask:()=>({...lose,title:'Andere puzzel laden?'})});
     guard($('bReset'),null,{ask:()=>({title:'Opnieuw beginnen?',text:'Alles wat je hebt ingevuld wordt gewist en de tijd begint bij 0. Met Terug kun je het daarna nog terugzetten.',ok:'Ja, wis het bord',cancel:'Annuleer'}),

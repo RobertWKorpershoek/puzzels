@@ -133,7 +133,12 @@ const cont=[];
 for(const [page,name,key,id] of GAMES){
   const g=get(key+'-game'),b=get(key+'-best')||{},parts=[];
   const best=Object.entries(b).filter(([k])=>/^\d$/.test(k)).sort((a,c)=>c[0]-a[0])[0];
-  if(g&&g.puzzle&&!g.solved&&(g.secs||0)>=10){parts.push('Bezig: niveau '+g.puzzle.diff);cont.push({page,name,secs:g.secs,sub:'Niveau '+g.puzzle.diff+' · '+fmt(g.secs||0)+' gespeeld'})}
+  // elk niveau heeft zijn eigen puzzel; laat alle niveaus zien waar je mee bezig bent
+  const all=get(key+'-games')||{},lv=Object.values(all).filter(s=>s&&s.puzzle&&!s.solved&&(s.secs||0)>=10).map(s=>s.puzzle.diff).sort((a,c)=>a-c);
+  if(g&&g.puzzle&&!g.solved&&(g.secs||0)>=10&&!lv.includes(g.puzzle.diff))lv.push(g.puzzle.diff);
+  if(lv.length){parts.push('Bezig: niveau '+lv.join(', '));
+    const cur=g&&g.puzzle&&!g.solved&&(g.secs||0)>=10?g:all[lv[0]],other=lv.filter(d=>d!==cur.puzzle.diff);
+    cont.push({page,name,secs:cur.secs,sub:'Niveau '+cur.puzzle.diff+' · '+fmt(cur.secs||0)+' gespeeld'+(other.length?' · ook niv. '+other.join(', '):'')})}
   if(best)parts.push('Record niv. '+best[0]+': '+fmt(best[1]));
   const el=$('st-'+id);if(parts.length){el.textContent=parts.join(' · ');el.classList.remove('new')}else el.classList.add('new');
 }

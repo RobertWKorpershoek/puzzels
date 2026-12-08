@@ -116,14 +116,16 @@ function fillPool(){
   for(const d of [cur,...DIFFS.filter(x=>x!==cur)])if((pool[d]||[]).length<POOL){
     wq.push({diff:d,seed:rnd(),done:p=>{if(!p)return;const pl=store.get(PK)||{};(pl[d]=pl[d]||[]).push(p);store.set(PK,pl);if(want===d){want=null;newPuzzle(d)}}});return}
 }
+let req=0; // alleen de laatst gevraagde puzzel mag het bord vervangen
 function newPuzzle(diff,seed){
+  const my=++req;
   if(seed==null){
     const pool=store.get(PK)||{};
     if(pool[diff]&&pool[diff].length){const p=pool[diff].shift();store.set(PK,pool);want=null;load(p,null);save();pump();return}
     seed=rnd();want=diff;
   }else want=null;
   msg('Puzzel maken…');
-  wq.unshift({diff,seed,done:p=>{if(want!==null&&want!==diff)return;want=null;if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()}});pump();
+  wq.unshift({diff,seed,done:p=>{if(my!==req)return;want=null;if(!p){msg('Kon geen puzzel maken, probeer opnieuw.');return}load(p,null);msg('');save()}});pump();
 }
 
 function load(p,state){
@@ -133,7 +135,15 @@ function load(p,state){
   if(!BK)store.set('bin-diff',p.diff);build();render();startTimer();if(window._z)_z.refresh();
   if(solved)showWin(true);else $('over').hidden=true;
 }
-function save(){if(!P)return;const st={puzzle:P,vals,secs,solved,help:helped};if(BK)BK.save(st);else store.set(GK,st)}
+function save(){if(!P)return;const st={puzzle:P,vals,secs,solved,help:helped};if(BK){BK.save(st);return}
+  store.set(GK,st);const m=store.get(GK+'s')||{};m[P.diff]=st;store.set(GK+'s',m)}
+// Elk niveau bewaart zijn eigen puzzel: van niveau wisselen gooit niets weg.
+function pickLevel(d){
+  if(P&&d===P.diff)return;save();
+  const st=(store.get(GK+'s')||{})[d];
+  if(st&&st.puzzle&&!st.solved&&BLEVELS[d]&&st.vals){want=null;req++;load(st.puzzle,st);save();msg('Verder met je puzzel van niveau '+d+'.')}
+  else newPuzzle(d);
+}
 function build(){
   const n=P.n,b=$('board');
   b.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;b.style.maxWidth=(n*52)+'px';
@@ -198,7 +208,7 @@ function hint(){
 }
 
 $('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newPuzzle(+b.dataset.d)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickLevel(+b.dataset.d)});
 $('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;vals=h;render();save()};
 $('bHint').onclick=hint;$('bCheck').onclick=check;
 $('bNew').onclick=()=>newPuzzle(P?P.diff:3);
@@ -213,7 +223,7 @@ if(store.get('bin-live')===false)$('live').checked=false;
 window._z=setupZoom(()=>!!P&&P.n>=12);
 const sg=BK?null:store.get(GK);
 if(BK){BK.chrome(()=>{if(solved||!P)return;helped=true;vals=P.solution.slice();solved=true;save();showWin()});const st=BK.load();if(st&&st.puzzle)load(st.puzzle,st);else newPuzzle(BK.diff,BK.seed)}
-else if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals)load(sg.puzzle,sg);
+else if(sg&&sg.puzzle&&BLEVELS[sg.puzzle.diff]&&sg.vals){load(sg.puzzle,sg);save()}
 else newPuzzle(BLEVELS[store.get('bin-diff')]?store.get('bin-diff'):3);
 pump();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
