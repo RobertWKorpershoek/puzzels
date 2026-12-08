@@ -99,3 +99,9 @@ header .meta{flex:0 0 auto}
 .toast span{flex:1 1 auto}
 .toast button{flex:0 0 auto;white-space:nowrap;text-decoration:none!important;background:var(--paper)!important;color:var(--ink)!important;border-radius:9px;padding:0 14px!important;min-height:40px!important;font:500 15px Lexend,system-ui!important}
 @keyframes tdown{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+
+/* na afloop: bord bekijken */
+.peekb{display:block;margin:12px auto 0;background:none;border:0;color:var(--acc);font:500 15px Lexend,system-ui;padding:8px 10px;min-height:40px;cursor:pointer}
+.over.peek{background:transparent!important;cursor:pointer}
+.over.peek>div{visibility:hidden;animation:none!important}
+.over.peek::after{content:'Tik om je resultaat weer te zien';position:absolute;left:50%;bottom:0;transform:translate(-50%,calc(100% + 6px));z-index:5;white-space:nowrap;background:var(--ink);color:var(--bg);font:500 13px Lexend,system-ui;padding:7px 12px;border-radius:999px;opacity:.9}

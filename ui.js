@@ -212,7 +212,12 @@ const UI=(()=>{
     if(extra)p.insertAdjacentHTML('afterend',extra);
   }
   if(over){
-    new MutationObserver(()=>{if(!over.hidden){if(Date.now()<quietUntil)return;onWin()}}).observe(over,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(()=>{over.classList.remove('peek');if(!over.hidden){addPeek();if(Date.now()<quietUntil)return;onWin()}}).observe(over,{attributes:true,attributeFilter:['hidden']});
+    // na afloop het (opgeloste) bord rustig bekijken; tik ergens om het resultaat terug te halen
+    function addPeek(){const inner=$('overin');if(!inner||inner.querySelector('.peekb'))return;
+      const b=document.createElement('button');b.type='button';b.className='peekb';b.textContent='Bekijk het bord';
+      b.onclick=e=>{e.stopPropagation();over.classList.add('peek')};inner.append(b)}
+    over.addEventListener('click',e=>{if(over.classList.contains('peek')){e.stopPropagation();over.classList.remove('peek')}});
   }
   if(codeEl)new MutationObserver(()=>{const t=codeText();if(t!==lastCode){lastCode=t;touched=false;quietUntil=Date.now()+400}}).observe(codeEl,{childList:true,characterData:true,subtree:true});
 
