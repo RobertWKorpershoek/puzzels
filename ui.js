@@ -14,7 +14,7 @@ const UI=(()=>{
   const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
   const INFO={tectonic:{best:'tect-best',name:'Tectonic'},binair:{best:'bin-best',name:'Binair'},hashi:{best:'hashi-best',name:'Hashi'},
-    hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},
+    hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},sudoku:{best:'sud-best',name:'Sudoku'},
     filippine:{name:'Filippine'},lingo:{name:'Lingo'},bijenkorf:{name:'Letterbijenkorf'}}[page]||{name:document.title};
   const BK=typeof BOOK!=='undefined'?BOOK.page:null;
   const ICON={
@@ -251,7 +251,7 @@ const UI=(()=>{
   // ---------- invoer altijd onder in beeld ----------
   // Cijfers/toetsenbord blijven onderaan plakken; op een klein scherm wordt het bord wat kleiner
   // zodat bord en invoer samen passen.
-  const DOCK={tectonic:['#pad','.acts'],codekraker:['#kb'],lingo:['#kb']}[page];
+  const DOCK={tectonic:['#pad','.acts'],sudoku:['#pad','.acts'],codekraker:['#kb'],lingo:['#kb']}[page];
   const dockEls=(DOCK||[]).map(q=>document.querySelector(q)).filter(Boolean);
   if(dockEls.length){
     const dk=document.createElement('div');dk.className='dock';dockEls[0].before(dk);dk.append(...dockEls);

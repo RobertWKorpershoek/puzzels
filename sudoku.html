@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sudoku</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="shell.css">
+<style>
+:root{--same:light-dark(#dfe6ff,#2a3566);--peer:light-dark(#f1f3f7,#232731);--m1:#e5484d;--m2:#2f9e44;--m3:#f08c00;--m4:#7048e8;--m5:#0c8599}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:var(--paper);border:3px solid var(--ink);border-radius:6px;overflow:hidden;width:100%;max-width:520px;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border:0 solid var(--thin);font-weight:500;font-size:var(--fs);line-height:1;color:var(--acc)}
+.cell.g{color:var(--ink);font-weight:700}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--accs)}
+.cell.bad{color:var(--bad);background:var(--badbg)}
+.cell.hint{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:var(--ns);color:var(--mute);font-weight:400;line-height:1}
+.notes span{display:grid;place-items:center}
+.notes span.hl{color:var(--acc);font-weight:700}
+.mk{position:absolute;top:6%;left:6%;width:22%;aspect-ratio:1;border-radius:50%;background:var(--mc);box-shadow:0 0 0 1.5px var(--paper)}
+.mk.s2{border-radius:2px}.mk.s3{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.mk.s4{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.mk.s5{background:transparent;box-shadow:inset 0 0 0 2px var(--mc)}
+.cell.samemk{background:color-mix(in srgb,var(--mc) 16%,var(--paper))}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.pad button{position:relative;min-height:54px;border:0;border-radius:10px;background:var(--paper);font-size:24px;font-weight:500;color:var(--acc);padding:0;box-shadow:0 1px 0 var(--thin),0 0 0 1.5px var(--thin) inset}
+.pad button:disabled{opacity:.28;cursor:default}
+.pad button.done{color:var(--mute);opacity:.45}
+.pad small{position:absolute;right:4px;bottom:2px;font-size:10px;color:var(--mute);font-weight:400}
+.pad.notemode button{font-size:15px;color:var(--mute)}
+.pad .mk{display:none}
+.pad.markmode button{color:transparent}.pad.markmode small{display:none}
+.pad.markmode .mk{display:block;top:50%;left:50%;width:40%;transform:translate(-50%,-50%);box-shadow:none}
+.pad.markmode .mk.s5{box-shadow:inset 0 0 0 3.5px var(--mc)}
+.acts{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Sudoku</h1><div class="meta"><span id="code" title="Puzzelcode"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="boardbox"><div class="board" id="board" role="grid" aria-label="Speelbord"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="pad" id="pad"></div>
+<div class="acts">
+ <button id="bNote" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Notities</button>
+ <button id="bMark" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="16" r="4"/><path d="M11 11l2 2"/></svg>Markeer</button>
+ <button id="bErase"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-7 7H8z"/></svg>Gum</button>
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+ <label class="tg"><input type="checkbox" id="live" checked>Toon botsingen</label>
+ <label class="tg"><input type="checkbox" id="auto" checked>Notities bijwerken</label>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. S5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>Vul het bord met de cijfers 1 tot en met 9. Elke rij, elke kolom en elk blok van 3×3 bevat elk cijfer precies één keer.</li>
+<li>Kies een vakje en tik een cijfer. Tik je hetzelfde cijfer nog eens, dan gaat het weer weg.</li>
+<li>Elke puzzel heeft precies één oplossing en is met logica op te lossen, zonder gokken.</li>
+<li>Niveau 1–2: "waar kan de 5 in dit blok nog?" (bij 1 en 2 staan er extra cijfers voor). Niveau 3: ook "in dit vakje past alleen nog een 7".</li>
+<li>Niveau 4: ook wegstrepen via een blok ("de 3 in dit blok staat zeker op deze rij"). Niveau 5: ook paren. Niveau 6: drietallen en X-wing. Niveau 7–8: Y-wing en swordfish. Niveau 9: ook vooruitdenken ("als hier een 4 staat, loopt het vast").</li>
+<li><b>Notities</b>: zet kleine kandidaatcijfers in een vakje. Met "Notities bijwerken" verdwijnt een kandidaat vanzelf als je dat cijfer in dezelfde rij, kolom of blok invult.</li>
+<li><b>Markeer</b>: zet een gekleurd teken in vakjes die hetzelfde cijfer moeten hebben, ook als je nog niet weet welk. Tik op een gekleurd vakje en alle vakjes met dezelfde kleur lichten op.</li>
+<li>Het kleine getal op een cijferknop zegt hoeveel van dat cijfer er nog moeten. Per niveau staan er steeds een paar puzzels klaar, dus je kunt ook offline verder.</li>
+</ul></details>
+</div>
+<script src="sudoku-engine.js"></script>
+<script src="booklet.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+let P=null,vals=[],notes=[],marks=[],sel=-1,noteMode=false,markMode=false,hist=[],wrong=null;
+const U=SU.UNITS,CU=SU.CU,PEERS=SU.PEERS;
+const S=Shell({key:'sud',prefix:'S',worker:'sudoku-worker.js',generate,hasLevel:d=>!!SLEVELS[d],
+  reveal:()=>{vals=P.solution.slice();notes=notes.map(()=>0);render()},
+  load:(p,st)=>{P=p;vals=st&&st.vals?st.vals:p.givens.slice();notes=st&&st.notes?st.notes:new Array(81).fill(0);
+    marks=st&&st.marks?st.marks:new Array(81).fill(0);hist=[];sel=-1;wrong=null;build();render()},
+  state:()=>({vals,notes,marks})});
+
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(v=>`<button data-v="${v}" aria-label="Cijfer ${v}">${v}<small></small>${v<=5?`<span class="mk s${v}" style="--mc:var(--m${v})"></span>`:''}</button>`).join('');
+
+function build(){
+  let out='';
+  for(let i=0;i<81;i++){const r=Math.floor(i/9),c=i%9;
+    const bt=r===0?0:r%3===0?'2.5px':'.5px',bl=c===0?0:c%3===0?'2.5px':'.5px';
+    out+=`<div class="cell${P.givens[i]?' g':''}" data-i="${i}" role="gridcell" style="border-top-width:${bt};border-left-width:${bl};${bt==='2.5px'?'border-top-color:var(--ink);':''}${bl==='2.5px'?'border-left-color:var(--ink);':''}"></div>`}
+  $('board').innerHTML=out;sizeFont();
+}
+function sizeFont(){const w=$('board').clientWidth/9;$('board').style.setProperty('--fs',Math.round(w*.58)+'px');$('board').style.setProperty('--ns',Math.max(8,Math.round(w*.27))+'px')}
+new ResizeObserver(()=>{if(P)sizeFont()}).observe($('board'));
+
+function conflicts(){
+  const bad=new Set();if(!$('live').checked)return bad;
+  for(const u of U)for(let a=0;a<9;a++){const v=vals[u[a]];if(!v)continue;for(let b=a+1;b<9;b++)if(vals[u[b]]===v){bad.add(u[a]);bad.add(u[b])}}
+  return bad;
+}
+function render(){
+  const bad=conflicts(),sv=sel>=0?vals[sel]:0,sm=sel>=0?marks[sel]:0,peer=new Set(sel>=0?PEERS[sel]:[]);
+  document.querySelectorAll('#board .cell').forEach(el=>{
+    const i=+el.dataset.i,v=vals[i],m=marks[i];
+    el.classList.toggle('sel',i===sel);
+    el.classList.toggle('peer',peer.has(i));
+    el.classList.toggle('same',!!sv&&v===sv&&i!==sel);
+    el.classList.toggle('bad',!P.givens[i]&&(bad.has(i)||!!(wrong&&wrong.has(i))));
+    el.classList.toggle('samemk',!!sm&&m===sm&&i!==sel);
+    if(m)el.style.setProperty('--mc',`var(--m${m})`);
+    const mk=m?`<span class="mk s${m}"></span>`:'';
+    if(v)el.innerHTML=mk+v;
+    else if(notes[i]){let h=mk+'<div class="notes">';for(let k=1;k<=9;k++)h+=`<span${sv===k?' class="hl"':''}>${notes[i]&(1<<k)?k:''}</span>`;el.innerHTML=h+'</div>'}
+    else el.innerHTML=mk;
+  });
+  const left=new Array(10).fill(9);vals.forEach(v=>{if(v)left[v]--});
+  document.querySelectorAll('#pad button').forEach(b=>{const v=+b.dataset.v;
+    b.disabled=markMode?v>5:(sel>=0&&!!P.givens[sel]);
+    b.classList.toggle('done',!markMode&&left[v]<=0);b.querySelector('small').textContent=left[v]>0?left[v]:''});
+  $('pad').classList.toggle('notemode',noteMode);
+}
+function push(){hist.push({vals:vals.slice(),notes:notes.slice(),marks:marks.slice()});if(hist.length>300)hist.shift()}
+function enter(v){
+  if(sel<0||S.solved)return;
+  if(markMode){if(v>5)return;push();marks[sel]=marks[sel]===v?0:v;render();S.save();return}
+  if(P.givens[sel])return;
+  push();wrong=null;
+  if(noteMode&&!vals[sel])notes[sel]^=1<<v;
+  else{
+    vals[sel]=vals[sel]===v?0:v;
+    if(vals[sel]){notes[sel]=0;if($('auto').checked)for(const j of PEERS[sel])notes[j]&=~(1<<v)}
+  }
+  S.msg('');render();checkWin();S.save();
+}
+function erase(){if(sel<0||S.solved)return;if(markMode){push();marks[sel]=0;render();S.save();return}if(P.givens[sel])return;push();vals[sel]=0;notes[sel]=0;wrong=null;render();S.save()}
+function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;marks=h.marks;wrong=null;render();S.save()}
+function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){sel=-1;render();S.win()}}
+function check(){
+  wrong=new Set();let empty=0;
+  vals.forEach((v,i)=>{if(!v)empty++;else if(v!==P.solution[i])wrong.add(i)});
+  render();S.msg(wrong.size?`${wrong.size} ${wrong.size===1?'cijfer klopt':'cijfers kloppen'} niet (rood).`:`Alles klopt tot nu toe. Nog ${empty} leeg.`);
+}
+function hint(){
+  if(S.solved)return;
+  // eerst een fout verbeteren, anders een vakje dat nu met de makkelijkste stap te vinden is
+  let t=vals.findIndex((v,i)=>v&&v!==P.solution[i]);
+  if(t<0){const g=vals.slice();
+    for(let tier=1;tier<=8&&t<0;tier++){const st=sudokuState(g);const r=logicSolve(null,tier,{state:st,budget:{n:200}});
+      if(r.grid)for(let i=0;i<81;i++)if(!g[i]&&r.grid[i]){t=i;break}}
+    if(t<0)t=vals.findIndex(v=>!v)}
+  if(t<0)return;
+  push();vals[t]=P.solution[t];notes[t]=0;if($('auto').checked)for(const j of PEERS[t])notes[j]&=~(1<<vals[t]);
+  sel=t;S.secs+=30;wrong=null;render();
+  const el=document.querySelector(`.cell[data-i="${t}"]`);el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');
+  S.msg('Hint geplaatst (+30 s).');checkWin();S.save();
+}
+function setMode(n,m){noteMode=n;markMode=m;$('bNote').setAttribute('aria-pressed',n);$('bMark').setAttribute('aria-pressed',m);$('pad').classList.toggle('markmode',m);if(P)render()}
+
+$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c||S.solved)return;sel=+c.dataset.i;render()});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.v)});
+$('bNote').onclick=()=>setMode(!noteMode,false);
+$('bMark').onclick=()=>{setMode(false,!markMode);if(markMode)S.msg(store.get('sud-mkseen')?'Markeren: kies een vakje en een kleur.':'Markeren: geef vakjes die hetzelfde (nog onbekende) cijfer moeten krijgen dezelfde kleur. Kies een vakje en tik een kleur.');else S.msg('');store.set('sud-mkseen',1)};
+$('bErase').onclick=erase;$('bUndo').onclick=undo;$('bHint').onclick=hint;$('bCheck').onclick=check;
+$('bReset').onclick=()=>{if(!P)return;push();vals=P.givens.slice();notes=new Array(81).fill(0);marks=new Array(81).fill(0);S.solved=false;S.secs=0;wrong=null;$('over').hidden=true;render();S.save();S.msg('Puzzel leeggemaakt.')};
+$('live').onchange=()=>{store.set('sud-live',$('live').checked);render()};
+$('auto').onchange=()=>store.set('sud-auto',$('auto').checked);
+if(store.get('sud-live')===false)$('live').checked=false;
+if(store.get('sud-auto')===false)$('auto').checked=false;
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||!P||document.querySelector('dialog[open]'))return;
+  if(e.key>='1'&&e.key<='9'){enter(+e.key);return}
+  if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){erase();return}
+  if(e.key==='n'||e.key==='N'){$('bNote').click();return}
+  if(e.key==='k'||e.key==='K'){$('bMark').click();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){undo();e.preventDefault();return}
+  const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(mv){e.preventDefault();if(sel<0)sel=40;else{const r=Math.min(8,Math.max(0,Math.floor(sel/9)+mv[0])),c=Math.min(8,Math.max(0,sel%9+mv[1]));sel=r*9+c}render()}
+});
+S.start();
+}
+</script><script src="ui.js"></script>
+</body></html>
