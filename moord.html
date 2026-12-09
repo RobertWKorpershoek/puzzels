@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wie deed het?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="shell.css">
+<style>
+:root{--p0:#2447e8;--p1:#d9302c;--p2:#2f9e44;--p3:#f08c00;--p4:#7048e8;--p5:#0c8599;--p6:#c2255c;--p7:#5c940d;--vic:light-dark(#2b2f38,#d5d9e0)}
+.board{display:grid;background:var(--ink);border:3px solid var(--ink);border-radius:6px;overflow:hidden;width:100%;max-width:520px;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border:0 solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--rc)}
+.cell .rn{position:absolute;top:2px;left:3px;font-size:var(--rs);line-height:1.1;color:color-mix(in srgb,var(--ink) 70%,transparent);font-weight:500;white-space:nowrap;pointer-events:none;z-index:3;background:color-mix(in srgb,var(--rc) 85%,transparent);border-radius:3px;padding:0 2px}
+.wrap header h1{font-size:24px;white-space:nowrap}
+#over{z-index:6}
+.cell .ob{font-size:var(--os);line-height:1;opacity:.95}
+.cell.blk .ob{filter:saturate(.8)}
+.cell.has .ob{position:absolute;right:3%;bottom:3%;font-size:calc(var(--os)*.5);opacity:.9}
+.cell .x{font-size:var(--xs);color:color-mix(in srgb,var(--ink) 45%,transparent);font-weight:300;line-height:1}
+.cell .ob+.x{position:absolute}
+.tok{width:72%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:700;font-size:var(--ts);line-height:1;box-shadow:0 2px 6px -2px rgba(0,0,0,.5);z-index:2}
+.tok.v{background:var(--vic);color:var(--paper)}
+.cell.bad .tok{outline:3px solid var(--bad);outline-offset:1px}
+.cell.cand{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--pc) 55%,transparent)}
+.cell.hint .tok{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tools button{min-width:48px;min-height:52px;border:0;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1.5px var(--thin) inset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;font-size:11px;color:var(--mute)}
+.tools button .tok{width:28px;font-size:14px;box-shadow:none}
+.tools button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink) inset;color:var(--ink)}
+.tools button.placed .tok{opacity:.45}
+.tools .xt{font-size:22px;line-height:28px;color:var(--ink)}
+.clues{margin-top:14px;background:var(--paper);border-radius:12px;padding:6px 14px}
+.clues h2{font-size:15px;margin:8px 0 2px}
+.cl{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--thin)}
+.cl:first-of-type{border-top:0}
+.cl .tok{width:26px;flex:none;font-size:13px;box-shadow:none;margin-top:1px}
+.cl ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.4}
+.cl li{cursor:pointer;padding:1px 0}
+.cl li.done{color:var(--mute);text-decoration:line-through}
+.cl .rule{color:var(--mute);font-size:14px}
+.acts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.over p.who{color:var(--ink);font-size:17px;margin-top:-6px}
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Wie deed het?</h1><div class="meta"><span id="code" title="Puzzelcode"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="boardbox"><div class="board" id="board" role="grid" aria-label="Plattegrond"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="tools" id="tools"></div>
+<div class="acts">
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bAuto"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Kruisjes</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="clues" id="clues"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+ <label class="tg"><input type="checkbox" id="live" checked>Toon botsingen</label>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. W5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>Er is een moord gepleegd. Zet alle verdachten en het slachtoffer op de plattegrond.</li>
+<li>In elke rij en in elke kolom staat precies één persoon.</li>
+<li>Op een stoel 🪑, bank 🛋️ of bed 🛏️ kan iemand zitten of liggen. Op een plant 🪴, tv 📺, boekenkast 📚 of piano 🎹 kan niemand staan.</li>
+<li>"Naast" betekent direct links, rechts, boven of onder, in dezelfde kamer. Dikke lijnen zijn muren tussen kamers.</li>
+<li>De moordenaar is de enige verdachte die met het slachtoffer in dezelfde kamer was. Dat geldt altijd, ook als het niet bij de aanwijzingen staat.</li>
+<li>Bediening: kies onderaan een persoon en tik een vakje. Met ✕ zet je een kruisje in een vakje waar niemand kan staan. "Kruisjes" zet ze in één keer in alle vakjes waar niemand meer kan staan, omdat de rij of kolom al bezet is of er een meubel staat. Tik een aanwijzing aan om hem door te strepen.</li>
+<li>Niveau 1–2: klein huis, alles direct af te leiden. Hoger: groter huis, minder aanwijzingen, wegstrepen via verbanden en vanaf niveau 7 vooruitdenken.</li>
+<li>Puzzels in de stijl van Murdoku van Manuel Garand, hier zelf gemaakt.</li>
+</ul></details>
+</div>
+<script src="moord-engine.js"></script>
+<script src="booklet.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+let P=null,G=null,pos=[],xs=[],done=[],tool=0,hist=[],wrong=null;
+const TINT=['#fde8d7','#dff0e3','#e0e8fb','#f6e1f0','#fff3c4','#e3f4f5','#ece3fb','#f3eadf','#e8f1d9','#fbe0e0','#dde9ef','#f0efe0'];
+const TINTD=['#3d2d22','#24372a','#25304a','#3b2636','#3b3520','#203838','#2f2a45','#37302a','#2d3824','#422626','#25333b','#36352a'];
+const S=Shell({key:'md',prefix:'W',worker:'moord-worker.js',generate,hasLevel:d=>!!MLEVELS[d],
+  reveal:()=>{pos=P.sol.slice();render()},
+  load:(p,st)=>{P=p;G=mdGeom(p);pos=st&&st.pos?st.pos:new Array(p.people.length).fill(-1);xs=st&&st.xs?st.xs:new Array(p.N*p.N).fill(0);
+    done=st&&st.done?st.done:new Array(p.clues.length).fill(0);hist=[];wrong=null;tool=0;build();render()},
+  state:()=>({pos,xs,done})});
+const isV=p=>p===P.victim;
+const pcol=p=>isV(p)?'var(--vic)':`var(--p${p})`;
+const tok=(p,extra='')=>`<span class="tok${isV(p)?' v':''}" style="--pc:${pcol(p)}" ${extra}>${P.people[p].init}</span>`;
+const blocked=i=>P.obj[i]&&!MD.OBJ[P.obj[i]].walk;
+
+function build(){
+  const N=P.N,b=$('board'),dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  b.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+  const first=new Set(G.rooms.map(r=>Math.min(...r)));let out='';
+  for(let i=0;i<N*N;i++){const r=Math.floor(i/N),k=i%N,rm=P.room[i];
+    const wall=(j)=>P.room[j]!==rm;
+    const bt=r===0?0:wall(i-N)?'3px':'1px',bl=k===0?0:wall(i-1)?'3px':'1px';
+    out+=`<div class="cell${blocked(i)?' blk':''}" data-i="${i}" role="gridcell" style="--rc:${(dark?TINTD:TINT)[rm%12]};border-top-width:${bt};border-left-width:${bl};${bt==='3px'?'border-top-color:var(--ink);':''}${bl==='3px'?'border-left-color:var(--ink);':''}"></div>`}
+  b.innerHTML=out;
+  $('tools').innerHTML=P.people.map((pp,p)=>`<button data-p="${p}" aria-label="${pp.name}">${tok(p)}${isV(p)?'slachtoffer':pp.name}</button>`).join('')+`<button data-p="-1" aria-label="Kruisje"><span class="xt">✕</span>kruisje</button>`;
+  // aanwijzingen per persoon
+  let h='<h2>Aanwijzingen</h2>';
+  P.people.forEach((pp,p)=>{const cs=P.clues.map((c,j)=>[c,j]).filter(([c])=>c.p===p);
+    h+=`<div class="cl">${tok(p)}<ul>${cs.length?cs.map(([c,j])=>`<li data-j="${j}">${clueText(P,c)}</li>`).join(''):'<li class="rule">Geen aanwijzing.</li>'}</ul></div>`});
+  h+=`<div class="cl"><span class="tok" style="--pc:var(--mute)">!</span><ul><li class="rule">De moordenaar was als enige verdachte samen met het slachtoffer in een kamer.</li></ul></div>`;
+  $('clues').innerHTML=h;
+  b.style.setProperty('--rn',first.size);
+  firstCells=first;sizeFont();
+}
+let firstCells=new Set();
+function sizeFont(){const w=$('board').clientWidth/P.N,b=$('board');
+  b.style.setProperty('--ts',Math.round(w*.36)+'px');b.style.setProperty('--os',Math.round(w*.5)+'px');
+  b.style.setProperty('--rs',Math.max(8,Math.round(w*.17))+'px');b.style.setProperty('--xs',Math.round(w*.42)+'px')}
+new ResizeObserver(()=>{if(P)sizeFont()}).observe($('board'));
+
+function conflicts(){
+  const bad=new Set();if(!$('live').checked)return bad;const N=P.N;
+  pos.forEach((a,p)=>{if(a<0)return;pos.forEach((b,q)=>{if(q<=p||b<0)return;if(Math.floor(a/N)===Math.floor(b/N)||a%N===b%N){bad.add(p);bad.add(q)}})});
+  return bad;
+}
+function render(){
+  const bad=conflicts();
+  document.querySelectorAll('#board .cell').forEach(el=>{
+    const i=+el.dataset.i,p=pos.indexOf(i),o=P.obj[i];
+    let h=firstCells.has(i)?`<span class="rn">${P.roomNames[P.room[i]]}</span>`:'';
+    if(o)h+=`<span class="ob">${MD.OBJ[o].e}</span>`;
+    if(p>=0)h+=tok(p);else if(xs[i])h+=`<span class="x">✕</span>`;
+    el.innerHTML=h;el.classList.toggle('has',p>=0);
+    el.classList.toggle('bad',p>=0&&(bad.has(p)||!!(wrong&&wrong.has(p))));
+  });
+  document.querySelectorAll('#tools button').forEach(b=>{const p=+b.dataset.p;b.setAttribute('aria-pressed',p===tool);b.classList.toggle('placed',p>=0&&pos[p]>=0)});
+  document.querySelectorAll('#clues li[data-j]').forEach(li=>li.classList.toggle('done',!!done[+li.dataset.j]));
+}
+function push(){hist.push({pos:pos.slice(),xs:xs.slice()});if(hist.length>300)hist.shift()}
+function tap(i){
+  if(S.solved)return;
+  if(tool<0){if(pos.includes(i))return;push();xs[i]=xs[i]?0:1;render();S.save();return}
+  if(blocked(i)){S.msg(`Op een ${MD.OBJ[P.obj[i]].naam} kan niemand staan.`);return}
+  push();wrong=null;
+  if(pos[tool]===i)pos[tool]=-1;
+  else{const o=pos.indexOf(i);if(o>=0)pos[o]=-1;pos[tool]=i;xs[i]=0;
+    // daarna vanzelf de volgende persoon die nog geen plek heeft
+    const nx=pos.findIndex((v,q)=>v<0&&q>tool);const nx2=nx>=0?nx:pos.findIndex(v=>v<0);if(nx2>=0)tool=nx2}
+  S.msg('');render();checkWin();S.save();
+}
+function autoX(){
+  if(S.solved)return;push();const N=P.N;let n=0;
+  for(let i=0;i<N*N;i++){if(pos.includes(i)||xs[i])continue;
+    if(blocked(i)||pos.some(a=>a>=0&&(Math.floor(a/N)===Math.floor(i/N)||a%N===i%N))){xs[i]=1;n++}}
+  render();S.save();S.msg(n?`${n} kruisjes gezet.`:'Geen nieuwe kruisjes.');
+}
+function checkWin(){
+  if(!pos.every((a,p)=>a===P.sol[p]))return;
+  render();S.win();
+  const m=P.murderer,in_=P.roomNames[P.room[P.sol[m]]];
+  const p=document.createElement('p');p.className='who';p.innerHTML=`🔎 <b>${P.people[m].name}</b> deed het, alleen met het slachtoffer ${MD.in(in_)}.`;
+  const h=$('overin').querySelector('h2');if(h)h.after(p);
+}
+function check(){
+  wrong=new Set();let empty=0;pos.forEach((a,p)=>{if(a<0)empty++;else if(a!==P.sol[p])wrong.add(p)});
+  render();S.msg(wrong.size?`${wrong.size} ${wrong.size===1?'persoon staat':'personen staan'} verkeerd (rood).`:`Alles klopt tot nu toe. Nog ${empty} ${empty===1?'persoon':'personen'} te plaatsen.`);
+}
+function hint(){
+  if(S.solved)return;
+  let p=pos.findIndex((a,q)=>a>=0&&a!==P.sol[q]);
+  if(p<0){
+    // iemand die nu het makkelijkst te vinden is: probeer de technieken van licht naar zwaar
+    const known=P.clues.concat(pos.map((a,q)=>a>=0?{t:'row',p:q,v:Math.floor(a/P.N)}:null).filter(Boolean),pos.map((a,q)=>a>=0?{t:'col',p:q,v:a%P.N}:null).filter(Boolean));
+    const Q=Object.assign({},P,{clues:known});
+    for(let t=1;t<=4&&p<0;t++){const r=mdSolve(Q,t,{G,budget:{n:200}});const D=r.D||(r.sol?r.sol.map(c=>{const d=new Array(P.N*P.N).fill(0);d[c]=1;return d}):null);
+      if(D)p=pos.findIndex((a,q)=>a<0&&D[q].reduce((s,x)=>s+x,0)===1)}
+    if(p<0)p=pos.findIndex(a=>a<0);
+  }
+  if(p<0)return;
+  push();const o=pos.indexOf(P.sol[p]);if(o>=0)pos[o]=-1;pos[p]=P.sol[p];xs[P.sol[p]]=0;S.secs+=30;wrong=null;render();
+  const el=document.querySelector(`.cell[data-i="${P.sol[p]}"]`);el.classList.remove('hint');void el.offsetWidth;el.classList.add('hint');
+  S.msg(`Hint: ${isV(p)?'het slachtoffer':P.people[p].name} staat nu goed (+30 s).`);checkWin();S.save();
+}
+
+$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=+b.dataset.p;render()});
+$('clues').addEventListener('click',e=>{const li=e.target.closest('li[data-j]');if(!li)return;const j=+li.dataset.j;done[j]=done[j]?0:1;render();S.save()});
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;pos=h.pos;xs=h.xs;wrong=null;render();S.save()};
+$('bAuto').onclick=autoX;$('bHint').onclick=hint;$('bCheck').onclick=check;
+$('bReset').onclick=()=>{if(!P)return;push();pos=pos.map(()=>-1);xs=xs.map(()=>0);done=done.map(()=>0);S.solved=false;S.secs=0;wrong=null;tool=0;$('over').hidden=true;render();S.save();S.msg('Plattegrond leeggemaakt.')};
+$('live').onchange=()=>{store.set('md-live',$('live').checked);render()};
+if(store.get('md-live')===false)$('live').checked=false;
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||!P||document.querySelector('dialog[open]'))return;
+  if(e.key>='1'&&e.key<=String(P.people.length)){tool=+e.key-1;render();return}
+  if(e.key==='x'||e.key==='X'){tool=-1;render();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){$('bUndo').click();e.preventDefault()}
+});
+S.start();
+}
+</script><script src="ui.js"></script>
+</body></html>

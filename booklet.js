@@ -1,6 +1,6 @@
 // ===== Puzzelboekjes =====
 // Een boekje is volledig bepaald door zijn code, bv. "57M12-48213":
-// niveau 5 t/m 7, M of G = gemengd (G ook met Sudoku; of een letter per spel), 12 bladzijdes, nummer 48213.
+// niveau 5 t/m 7, M, G of A = gemengd (A met alle spellen; of een letter per spel), 12 bladzijdes, nummer 48213.
 // Daardoor speelt iedereen met dezelfde code precies hetzelfde boekje.
 const BOOK=(()=>{
   const GAMES={
@@ -11,16 +11,18 @@ const BOOK=(()=>{
     Z:{k:'zeeslag',name:'Zeeslag',page:'zeeslag.html'},
     C:{k:'codekraker',name:'Codekraker',page:'codekraker.html'},
     F:{k:'filippine',name:'Filippine',page:'filippine.html'},
-    S:{k:'sudoku',name:'Sudoku',page:'sudoku.html'}
+    S:{k:'sudoku',name:'Sudoku',page:'sudoku.html'},
+    W:{k:'moord',name:'Wie deed het?',page:'moord.html'}
   };
-  // M = puzzelmix van vóór Sudoku (zo blijven oude boekjescodes precies hetzelfde), G = gemengd met alle spellen
-  const MIX={M:Object.keys(GAMES).filter(k=>k!=='S'),G:Object.keys(GAMES)};
+  // Gemengde boekjes: elke letter heeft een vaste lijst spellen, zodat oude boekjescodes precies hetzelfde blijven.
+  // Komt er een spel bij, dan krijgt de nieuwe mix een nieuwe letter (M → G → A → ...).
+  const MIX={M:['N','B','H','J','Z','C','F'],G:['N','B','H','J','Z','C','F','S'],A:['N','B','H','J','Z','C','F','S','W']};
   const COLORS=['#2447e8','#d9302c','#2f9e44','#f08c00','#7048e8','#0c8599','#c2255c','#5c940d'];
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   function parse(code){
-    const m=String(code||'').trim().toUpperCase().match(/^([1-9])([1-9])([MGNBHJZCFS])(\d{1,2})-(\d{1,6})$/);
+    const m=String(code||'').trim().toUpperCase().match(/^([1-9])([1-9])([MGANBHJZCFSW])(\d{1,2})-(\d{1,6})$/);
     if(!m)return null;const lo=+m[1],hi=+m[2],n=+m[4];
     if(lo>hi||n<4||n>40)return null;
     return {code:`${lo}${hi}${m[3]}${n}-${+m[5]}`,lo,hi,type:m[3],n,seed:+m[5]};

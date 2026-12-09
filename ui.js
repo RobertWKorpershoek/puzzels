@@ -14,7 +14,7 @@ const UI=(()=>{
   const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
   const INFO={tectonic:{best:'tect-best',name:'Tectonic'},binair:{best:'bin-best',name:'Binair'},hashi:{best:'hashi-best',name:'Hashi'},
-    hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},sudoku:{best:'sud-best',name:'Sudoku'},
+    hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},sudoku:{best:'sud-best',name:'Sudoku'},moord:{best:'md-best',name:'Wie deed het?'},
     filippine:{name:'Filippine'},lingo:{name:'Lingo'},bijenkorf:{name:'Letterbijenkorf'}}[page]||{name:document.title};
   const BK=typeof BOOK!=='undefined'?BOOK.page:null;
   const ICON={
@@ -223,10 +223,10 @@ const UI=(()=>{
 
   // ---------- toetsenbord voor borden zonder eigen bediening ----------
   const board=$('board');
-  if(board&&['binair','hanjie','zeeslag','hashi'].includes(page)){
+  if(board&&['binair','hanjie','zeeslag','hashi','moord'].includes(page)){
     board.tabIndex=0;board.setAttribute('aria-label','Speelbord. Gebruik de pijltjes om te bewegen en spatie of Enter om een vakje te kiezen.');
     let cur=0;
-    const items=()=>page==='hashi'?[...board.querySelectorAll('.isl')]:[...board.querySelectorAll(page==='binair'?'.cell':page==='hanjie'?'#grid .c':'.z')];
+    const items=()=>page==='hashi'?[...board.querySelectorAll('.isl')]:[...board.querySelectorAll(page==='binair'||page==='moord'?'.cell':page==='hanjie'?'#grid .c':'.z')];
     const centre=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
     const paint=()=>{const it=items();it.forEach((el,i)=>{if((i===cur)!==el.classList.contains('kfocus'))el.classList.toggle('kfocus',i===cur)})};
     let on=false;
