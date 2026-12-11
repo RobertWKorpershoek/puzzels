@@ -94,29 +94,35 @@ function generate(diff,seed){
   // voor de uniciteit tellen alle bekende woorden mee, ook zeldzamere
   const dict=CK_WORDS;
   let best=null;
-  for(let attempt=0;attempt<25;attempt++){
+  // één poging; minFrac = welk deel van het doel-aantal woorden er minstens in moet
+  const once=minFrac=>{
     const {g,placed}=buildGrid(L.W,L.H,vocab,L.target,rng);
-    if(placed.length<L.target*0.8)continue;
+    if(placed.length<L.target*minFrac)return null;
     const letters=[...new Set(g.filter(x=>x))];
-    if(letters.length<14)continue;
+    if(letters.length<14)return null;
     // getallen 1..K zonder gaten
     const order=shuffle(letters.slice(),rng),map={};order.forEach((l,i)=>map[l]=i+1);
     const K=letters.length,cells=g.map(x=>x?map[x]:0);
     const slots=slotsOf(L.W,L.H,cells);
     const P={W:L.W,H:L.H,K,cells,key:Object.fromEntries(order.map((l,i)=>[i+1,l])),slotsN:slots.map(s=>s.map(i=>cells[i]))};
     // elk vak moet een bekend woord zijn (kan misgaan bij toevallige aanrakingen)
-    const dset=new Set(dict);if(slots.some(s=>!dset.has(s.map(i=>g[i]).join(''))))continue;
+    const dset=new Set(dict);if(slots.some(s=>!dset.has(s.map(i=>g[i]).join(''))))return null;
     // cadeauletters: begin met alles, haal weg zolang het oplosbaar blijft
     const known={...P.key};
     for(const n of shuffle(Object.keys(known),rng)){const l=known[n];delete known[n];if(!ckSolve(P,dict,known).solved)known[n]=l}
-    const r=ckSolve(P,dict,known);if(!r.solved)continue;
-    // extra hulp voor de lage niveaus
+    const r=ckSolve(P,dict,known);if(!r.solved)return null;
     // altijd minstens 2 cadeauletters, zoals in de krant, plus extra hulp op de lage niveaus
     const rest=shuffle(Object.keys(P.key).filter(n=>!known[n]),rng);const want=Math.max(L.extra+Object.keys(known).length,2);for(let i=0;Object.keys(known).length<want&&i<rest.length;i++)known[rest[i]]=P.key[rest[i]];
     const score=r.rounds*10-Object.keys(known).length;
-    const cand={diff,seed,W:L.W,H:L.H,K,cells,key:P.key,given:known,words:placed.length,score};
-    if(!best||score>best.score)best=cand;
+    return {diff,seed,W:L.W,H:L.H,K,cells,key:P.key,given:known,words:placed.length,score};
+  };
+  for(let attempt=0;attempt<25;attempt++){
+    const cand=once(0.8);if(!cand)continue;
+    if(!best||cand.score>best.score)best=cand;
     if(attempt>=3)break;
   }
+  // Soms (vooral op niveau 5) lukt het in 25 pogingen niet. Zoek dan verder met iets minder woorden, zodat ook die
+  // codes een puzzel geven. Codes die al een puzzel gaven, veranderen hierdoor niet.
+  for(let attempt=0;!best&&attempt<60;attempt++)best=once(0.7);
   return best;
 }
