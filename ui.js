@@ -15,6 +15,7 @@ const UI=(()=>{
   const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
   const INFO={tectonic:{best:'tect-best',name:'Tectonic'},binair:{best:'bin-best',name:'Binair'},hashi:{best:'hashi-best',name:'Hashi'},
     hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},sudoku:{best:'sud-best',name:'Sudoku'},moord:{best:'md-best',name:'Wie deed het?'},
+    tent:{best:'tent-best',name:'Tentje-boompje'},kakuro:{best:'kak-best',name:'Kakuro'},calcudoku:{best:'calc-best',name:'Calcudoku'},paardensprong:{best:'pd-best',name:'Paardensprong'},
     filippine:{name:'Filippine'},lingo:{name:'Lingo'},bijenkorf:{name:'Letterbijenkorf'}}[page]||{name:document.title};
   const BK=typeof BOOK!=='undefined'?BOOK.page:null;
   const ICON={
@@ -223,7 +224,7 @@ const UI=(()=>{
 
   // ---------- toetsenbord voor borden zonder eigen bediening ----------
   const board=$('board');
-  if(board&&['binair','hanjie','zeeslag','hashi','moord'].includes(page)){
+  if(board&&['binair','hanjie','zeeslag','hashi','moord','tent'].includes(page)){
     board.tabIndex=0;board.setAttribute('aria-label','Speelbord. Gebruik de pijltjes om te bewegen en spatie of Enter om een vakje te kiezen.');
     let cur=0;
     const items=()=>page==='hashi'?[...board.querySelectorAll('.isl')]:[...board.querySelectorAll(page==='binair'||page==='moord'?'.cell':page==='hanjie'?'#grid .c':'.z')];
@@ -251,7 +252,7 @@ const UI=(()=>{
   // ---------- invoer altijd onder in beeld ----------
   // Cijfers/toetsenbord blijven onderaan plakken; op een klein scherm wordt het bord wat kleiner
   // zodat bord en invoer samen passen.
-  const DOCK={tectonic:['#pad','.acts'],sudoku:['#pad','.acts'],codekraker:['#kb'],lingo:['#kb']}[page];
+  const DOCK={tectonic:['#pad','.acts'],sudoku:['#pad','.acts'],kakuro:['#pad','.acts'],calcudoku:['#pad','.acts'],codekraker:['#kb'],lingo:['#kb']}[page];
   const dockEls=(DOCK||[]).map(q=>document.querySelector(q)).filter(Boolean);
   if(dockEls.length){
     const dk=document.createElement('div');dk.className='dock';dockEls[0].before(dk);dk.append(...dockEls);

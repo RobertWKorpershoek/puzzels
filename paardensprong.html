@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paardensprong</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="shell.css">
+<style>
+:root{--blk:light-dark(#d9dce2,#2a2e37);--path:light-dark(#2447e8,#7d95ff);--next:light-dark(#fff3c4,#3b3520)}
+.answer{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:2px 0 12px;min-height:34px}
+.answer .w{display:flex;gap:2px}
+.answer.flat{gap:6px 2px}
+.answer i{width:var(--aw);height:calc(var(--aw)*1.25);border-bottom:2px solid var(--thin);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:calc(var(--aw)*.7);text-transform:uppercase;color:var(--ink)}
+.answer i.f{border-bottom-color:var(--ink)}
+.answer.bad i.f{color:var(--bad);border-bottom-color:var(--bad)}
+.board{position:relative;display:grid;gap:4px;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sq{position:relative;aspect-ratio:1;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1.5px var(--thin) inset;display:grid;place-items:center;font-weight:700;font-size:var(--fs);text-transform:uppercase;color:var(--ink);cursor:pointer;z-index:1}
+.sq.x{background:var(--blk);box-shadow:none;cursor:default;color:var(--mute);font-weight:400}
+.sq.on{background:var(--accs);color:var(--acc);box-shadow:0 0 0 1.5px var(--acc) inset}
+.sq.last{background:var(--acc);color:var(--paper);box-shadow:none}
+.sq.nx{background:var(--next);box-shadow:0 0 0 2px #f5b700 inset}
+.sq.st::before{content:"";position:absolute;inset:5px;border-radius:7px;box-shadow:0 0 0 2px var(--acc);opacity:.6}
+.sq small{position:absolute;top:3px;left:5px;font-size:var(--ss);font-weight:500;color:inherit;opacity:.7}
+.sq.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.lines{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lines polyline{fill:none;stroke:var(--path);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+.acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.over p.who{color:var(--ink);font-size:17px;margin-top:-6px;font-style:italic}
+.wrap header h1{font-size:clamp(18px,5.6vw,30px)}
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Paardensprong</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="answer" id="answer" aria-live="polite"></div>
+<div class="boardbox"><div class="board" id="board" role="grid" aria-label="Speelbord"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="acts">
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bClear"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-7 7H8z"/></svg>Wis route</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+ <label class="tg"><input type="checkbox" id="jumps" checked>Toon sprongen</label>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. P5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>Er zit een woord of een spreekwoord verstopt in het bord. Lees het door als het paard bij schaken te springen: twee vakjes rechtdoor en dan één opzij (een L-vorm).</li>
+<li>Elk vakje met een letter gebruik je precies één keer. Grijze vakjes doen niet mee.</li>
+<li>Tik het vakje waar het begint en spring dan verder. Tik een eerder vakje om terug te gaan naar dat punt.</li>
+<li>Met <b>Toon sprongen</b> lichten de vakjes op waar het paard vanaf het laatste vakje naartoe kan.</li>
+<li>Op een toetsenbord kun je ook de volgende letter typen; Backspace gaat een stap terug.</li>
+<li>Niveau 1–3: een woord van 8 letters in een vierkantje van 3×3 (bij 1 staat het begin aangegeven). Niveau 4–5: lange woorden. Niveau 6–9: spreekwoorden op een groter bord; bij 9 zonder de lengtes van de woorden.</li>
+</ul></details>
+</div>
+<script src="paard-data.js"></script>
+<script src="paard-engine.js"></script>
+<script src="booklet.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+let P=null,seq=[],hist=[],M=null,shakeAt=-1;
+const S=Shell({key:'pd',prefix:'P',worker:'paard-worker.js',generate,hasLevel:d=>!!PLEVELS[d],
+  reveal:()=>{seq=P.path.slice();render()},
+  load:(p,st)=>{P=p;M=knightMoves(p.R,p.C);seq=st&&st.seq?st.seq:[];hist=[];build();render()},
+  state:()=>({seq})});
+function build(){
+  const b=$('board'),{R,C}=P;
+  b.style.gridTemplateColumns=`repeat(${C},minmax(0,1fr))`;b.style.maxWidth=Math.min(440,C*92)+'px';
+  let h='';for(let i=0;i<R*C;i++){const L=P.letters[i];
+    h+=L?`<div class="sq${i===P.start?' st':''}" data-i="${i}" role="gridcell" aria-label="letter ${L}">${L}</div>`
+      :`<div class="sq x" data-i="${i}" aria-hidden="true">${R===3&&C===3?'♞':''}</div>`}
+  b.innerHTML=h+'<svg class="lines" aria-hidden="true"><polyline id="pl"/></svg>';
+  // antwoordbalk: hokjes per woord (of zonder woordgrenzen op niveau 9)
+  let a='',k=0;
+  if(P.showLens){for(const n of P.lens){a+='<span class="w">';for(let x=0;x<n;x++)a+=`<i data-k="${k++}"></i>`;a+='</span>'}}
+  else for(;k<P.answer.length;k++)a+=`<i data-k="${k}"></i>`;
+  $('answer').innerHTML=a;$('answer').classList.toggle('flat',!P.showLens);sizeFont();
+}
+function sizeFont(){const w=$('board').clientWidth/P.C;$('board').style.setProperty('--fs',Math.round(w*.42)+'px');$('board').style.setProperty('--ss',Math.max(9,Math.round(w*.16))+'px');
+  // hokjes zo groot dat het langste woord op één regel past
+  const W=$('answer').clientWidth||320,m=P.showLens?Math.max(...P.lens):Math.min(P.answer.length,13);
+  const aw=Math.max(10,Math.min(30,Math.floor((W-2*(m-1))/m)-1,Math.floor(W/13)));
+  $('answer').style.setProperty('--aw',aw+'px');drawLines()}
+new ResizeObserver(()=>{if(P)sizeFont()}).observe($('board'));
+function drawLines(){
+  const b=$('board'),pl=$('pl');if(!pl)return;const br=b.getBoundingClientRect();
+  const pts=seq.map(i=>{const el=b.querySelector(`.sq[data-i="${i}"]`);const r=el.getBoundingClientRect();return `${(r.left-br.left+r.width/2).toFixed(1)},${(r.top-br.top+r.height/2).toFixed(1)}`});
+  b.querySelector('svg').setAttribute('viewBox',`0 0 ${br.width} ${br.height}`);pl.setAttribute('points',pts.join(' '));
+}
+const nexts=()=>{if(!seq.length)return [];const used=new Set(seq);return M[seq[seq.length-1]].filter(j=>P.letters[j]&&!used.has(j))};
+function render(){
+  const pos=new Map(seq.map((i,k)=>[i,k])),nx=new Set($('jumps').checked&&!S.solved?nexts():[]),last=seq[seq.length-1];
+  document.querySelectorAll('#board .sq').forEach(el=>{const i=+el.dataset.i;if(!P.letters[i])return;
+    el.classList.toggle('on',pos.has(i)&&i!==last);el.classList.toggle('last',i===last&&!S.solved);el.classList.toggle('nx',nx.has(i));
+    el.classList.toggle('shake',i===shakeAt);
+    el.innerHTML=P.letters[i]+(pos.has(i)?`<small>${pos.get(i)+1}</small>`:'')});
+  shakeAt=-1;
+  const slots=document.querySelectorAll('#answer i');slots.forEach((s,k)=>{const L=k<seq.length?P.letters[seq[k]]:'';s.textContent=L;s.classList.toggle('f',!!L)});
+  $('answer').classList.remove('bad');
+  drawLines();
+}
+function push(){hist.push(seq.slice());if(hist.length>400)hist.shift()}
+function tap(i){
+  if(S.solved||!P.letters[i])return;
+  const at=seq.indexOf(i);
+  if(at>=0){push();seq=at===seq.length-1?seq.slice(0,-1):seq.slice(0,at+1);S.msg('');render();S.save();return}
+  if(seq.length&&!isJump(seq[seq.length-1],i,P.C)){shakeAt=i;render();S.msg('Dat is geen paardensprong vanaf de '+P.letters[seq[seq.length-1]].toUpperCase()+'.');return}
+  push();seq.push(i);S.msg('');render();S.save();done();
+}
+function done(){
+  if(seq.length<P.answer.length)return;
+  if(seq.map(i=>P.letters[i]).join('')===P.answer){render();S.win();showText();return}
+  $('answer').classList.add('bad');S.msg('Alle vakjes gebruikt, maar dit is het nog niet. Tik een eerder vakje om terug te gaan.');
+}
+function showText(){if(!P||P.lens.length<2)return;const h=$('overin').querySelector('h2');if(!h||$('overin').querySelector('.who'))return;
+  const p=document.createElement('p');p.className='who';p.textContent='“'+P.text+'”';h.after(p)}
+function check(){
+  if(!seq.length){S.msg('Je hebt nog geen route. Zoek de beginletter.');return}
+  let k=0;while(k<seq.length&&P.letters[seq[k]]===P.answer[k])k++;
+  if(k===seq.length&&pdComplete(P,seq))S.msg(`Tot nu toe goed: ${k} ${k===1?'letter':'letters'}.`);
+  else if(k===seq.length)S.msg('De letters kloppen, maar zo loopt de route verderop vast. Kies bij een dubbele letter een ander vakje.');
+  else S.msg(`Vanaf letter ${k+1} klopt het niet.`);
+}
+function hint(){
+  if(S.solved)return;
+  let p=seq.length,comp=null;while(p>=0&&!(comp=pdComplete(P,seq.slice(0,p))))p--;
+  if(!comp)return;
+  push();S.secs+=30;
+  if(p<seq.length){seq=seq.slice(0,p);S.msg(p?`Vanaf letter ${p+1} liep het mis. De route is teruggezet (+30 s).`:'Begin opnieuw: de route klopte niet (+30 s).');render();S.save();return}
+  seq.push(comp[p]);S.msg(`Hint: de ${p+1}e letter is de ${P.letters[comp[p]].toUpperCase()} (+30 s).`);render();S.save();done();
+}
+$('board').addEventListener('pointerdown',e=>{const c=e.target.closest('.sq');if(c)tap(+c.dataset.i)});
+$('bUndo').onclick=()=>{const h=hist.pop();if(h){seq=h;S.msg('');render();S.save()}else if(seq.length){seq=seq.slice(0,-1);render();S.save()}};
+$('bClear').onclick=()=>{if(!seq.length||S.solved)return;push();seq=[];S.msg('Route gewist. Met Terug zet je hem terug.');render();S.save()};
+$('bHint').onclick=hint;$('bCheck').onclick=check;
+$('bReset').onclick=()=>{if(!P)return;push();seq=[];S.solved=false;S.secs=0;$('over').hidden=true;render();S.save();S.msg('Opnieuw begonnen.')};
+$('jumps').onchange=()=>{store.set('pd-jumps',$('jumps').checked);render()};
+if(store.get('pd-jumps')===false)$('jumps').checked=false;
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||!P||document.querySelector('dialog[open]')||S.solved)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('bUndo').click();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Backspace'){e.preventDefault();$('bUndo').click();return}
+  if(/^[a-zA-Z]$/.test(e.key)){const L=e.key.toLowerCase();
+    const opts=(seq.length?nexts():P.letters.map((x,i)=>i).filter(i=>P.letters[i])).filter(i=>P.letters[i]===L);
+    if(opts.length===1)tap(opts[0]);else if(opts.length>1)S.msg(`De ${L.toUpperCase()} kan op ${opts.length} plekken. Tik het vakje dat je bedoelt.`);
+    else S.msg(seq.length?`Geen ${L.toUpperCase()} met één sprong bereikbaar.`:`Geen ${L.toUpperCase()} op het bord.`)}
+});
+S.start();
+}
+</script><script src="ui.js"></script>
+</body></html>

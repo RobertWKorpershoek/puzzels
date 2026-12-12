@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tentje-boompje</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puzzels">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="shell.css">
+<style>
+:root{--grass:light-dark(#dcefd5,#1d3321);--tuft:light-dark(#8cc47e,#4c8a55);--leaf:light-dark(#2f9e44,#51b562);--leaf2:light-dark(#69c77a,#7fd08d);--trunk:light-dark(#8a5a2b,#b07a45)}
+.board{display:grid;width:100%;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none}
+.cl{display:grid;place-items:center;font-weight:500;font-size:var(--fs);border-radius:4px;cursor:pointer}
+.cl.done{color:var(--thin);text-decoration:line-through;text-decoration-thickness:1.5px}.cl.over{color:var(--bad)}
+.z{aspect-ratio:1;background:var(--paper);border-radius:3px;position:relative;box-shadow:inset 0 0 0 1px var(--thin);display:grid;place-items:center}
+.z svg{width:82%;height:82%;display:block}
+.z.gr{background:var(--grass);box-shadow:none}
+.z.gr::after{content:"";position:absolute;inset:34% 30%;background:radial-gradient(circle,var(--tuft) 0 18%,transparent 20%) 0 0/50% 50%}
+.z.tree{background:transparent;box-shadow:none;cursor:default}
+.z.bad{box-shadow:inset 0 0 0 3px var(--bad)}
+.z.hint svg{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+label.tg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.tally{text-align:center;font-size:13px;color:var(--mute);margin:-2px 0 10px;min-height:20px}
+.boardbox.zoom .cl[data-c]{position:sticky;top:0;z-index:2;background:var(--bg)}
+.boardbox.zoom .cl[data-r]{position:sticky;left:0;z-index:2;background:var(--bg)}
+.wrap header h1{font-size:clamp(18px,5.6vw,30px)}
+</style><link rel="stylesheet" href="ui.css">
+</head><body>
+<div class="wrap">
+<a class="back" href="./">‹ Alle puzzels</a>
+<header><h1>Tentje-boompje</h1><div class="meta"><span id="code"></span><span class="timer" id="timer">0:00</span></div></header>
+<div class="lvl">Niveau (1 = makkelijk, 9 = zwaarst)</div>
+<div class="tabs" id="tabs"></div>
+<div class="tally" id="tally"></div>
+<div class="boardbox"><div class="board" id="board"></div>
+<div class="over" id="over" hidden><div id="overin"></div></div></div>
+<div class="acts">
+ <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Terug</button>
+ <button id="bGrass"><svg viewBox="0 0 24 24"><path d="M4 20c1-4 2-7 4-9M9 20c0-4 .5-8 3-12M14 20c.5-3 2-6 5-8"/><path d="M3 20h18"/></svg>Gras</button>
+ <button id="bHint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint</button>
+ <button id="bCheck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Controleer</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="row">
+ <button class="btn" id="bNew">Nieuwe puzzel</button>
+ <button class="btn ghost" id="bReset">Opnieuw</button>
+ <label class="tg"><input type="checkbox" id="live" checked>Toon botsingen</label>
+</div>
+<div class="row">
+ <input type="text" id="codeIn" placeholder="Code, bv. T5-48213" aria-label="Puzzelcode" autocomplete="off">
+ <button class="btn ghost" id="bLoad">Speel code</button>
+</div>
+<details><summary>Spelregels en tips</summary>
+<ul>
+<li>Naast elke boom staat een tent: links, rechts, boven of onder (niet schuin). Elke tent hoort bij precies één eigen boom.</li>
+<li>Tenten raken elkaar nergens, ook niet schuin.</li>
+<li>Het getal bij een rij of kolom zegt hoeveel tenten erin staan.</li>
+<li>Tik op een vakje: leeg → gras → tent → leeg. Veeg om meer vakjes in één keer hetzelfde te geven. Tik op een getal dat klopt (grijs) om de rest van die rij of kolom met gras te vullen.</li>
+<li><b>Gras</b> zet gras op alle vakjes waar zeker geen tent kan: geen boom ernaast, naast een tent, of in een rij of kolom die al vol is.</li>
+<li>Niveau 1: tellen en kijken waar nog plek is. Niveau 2–3: ook een rij doorrekenen. Niveau 4–5: ook kijken welke vakjes in de rij ernaast geraakt worden. Niveau 6–7: ook bomen en tenten koppelen ("deze boom heeft zijn tent al"). Niveau 8–9: soms vooruitdenken; niveau 9 heeft ook een groter bord.</li>
+<li>Elke puzzel heeft precies één oplossing. Per niveau staan er steeds een paar klaar, dus je kunt ook offline verder.</li>
+</ul></details>
+</div>
+<script src="tent-engine.js"></script>
+<script src="zoom.js"></script>
+<script src="booklet.js"></script>
+<script src="shell.js"></script>
+<script>
+{
+let P=null,g=[],hist=[],bad=null,hintAt=-1;
+const TREE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.7" y="13" width="2.6" height="8" rx="1" fill="var(--trunk)"/><circle cx="12" cy="9.5" r="7" fill="var(--leaf)"/><circle cx="9.3" cy="7.6" r="2.4" fill="var(--leaf2)" opacity=".55"/></svg>';
+const TENT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L2.5 19.5h19z" fill="var(--acc)"/><path d="M12 9.5l-3.6 10h7.2z" fill="var(--paper)" opacity=".85"/><path d="M1.5 20h21" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const S=Shell({key:'tent',prefix:'T',reveal:()=>{g=P.sol.map((v,i)=>isTree(i)?3:v?2:1);render()},big:p=>p.n>=12,worker:'tent-worker.js',generate,hasLevel:d=>!!TLEVELS[d],
+  load:(p,st)=>{P=p;g=st&&st.g?st.g:new Array(p.n*p.n).fill(0);for(const t of p.trees)g[t]=3;hist=[];bad=null;build();render()},
+  state:()=>({g})});
+let treeSet=new Set();
+const isTree=i=>treeSet.has(i);
+function build(){
+  const n=P.n,b=$('board');treeSet=new Set(P.trees);
+  b.style.gridTemplateColumns=`0.8fr repeat(${n},1fr)`;b.style.maxWidth=((n+.8)*46)+'px';
+  let h='<div></div>';for(let c=0;c<n;c++)h+=`<div class="cl" data-c="${c}" id="cc${c}">${P.cols[c]}</div>`;
+  for(let r=0;r<n;r++){h+=`<div class="cl" data-r="${r}" id="rc${r}">${P.rows[r]}</div>`;for(let c=0;c<n;c++){const i=r*n+c;h+=isTree(i)?`<div class="z tree" data-i="${i}" aria-label="boom">${TREE}</div>`:`<div class="z" data-i="${i}"></div>`}}
+  b.innerHTML=h;sizeFont();
+}
+function sizeFont(){const w=$('board').clientWidth;$('board').style.setProperty('--fs',Math.max(11,Math.min(18,w/(P.n+1)*.45))+'px')}
+function conflicts(){
+  const out=new Set();if(!$('live').checked)return out;
+  const n=P.n,{N4,N8}=tentGeom(n);
+  g.forEach((v,i)=>{if(v!==2)return;if(N8[i].some(j=>g[j]===2))out.add(i);if(!N4[i].some(j=>g[j]===3))out.add(i)});
+  return out;
+}
+function render(){
+  const n=P.n,cf=conflicts();
+  document.querySelectorAll('#board .z').forEach(el=>{const i=+el.dataset.i;if(isTree(i))return;const v=g[i];
+    const cls='z'+(v===1?' gr':'')+((cf.has(i)||(bad&&bad.has(i)))?' bad':'')+(i===hintAt?' hint':'');
+    if(el.className!==cls)el.className=cls;
+    const html=v===2?TENT:'';if(el.dataset.v!==String(v)){el.innerHTML=html;el.dataset.v=v}
+    el.setAttribute('aria-label',v===2?'tent':v===1?'gras':'leeg')});
+  hintAt=-1;
+  let placed=0;
+  for(let a=0;a<n;a++){let rs=0,cs=0;for(let b=0;b<n;b++){if(g[a*n+b]===2)rs++;if(g[b*n+a]===2)cs++}placed+=rs;
+    $('rc'+a).className='cl'+(rs===P.rows[a]?' done':rs>P.rows[a]&&$('live').checked?' over':'');$('cc'+a).className='cl'+(cs===P.cols[a]?' done':cs>P.cols[a]&&$('live').checked?' over':'')}
+  $('tally').textContent=`${placed} van ${P.trees.length} tenten geplaatst`;
+}
+function checkWin(){if(g.every((v,i)=>isTree(i)||(v===2)===(P.sol[i]===1)))S.win()}
+function push(){hist.push(g.slice());if(hist.length>400)hist.shift()}
+let drag=null;
+function cellAt(x,y){const el=document.elementFromPoint(x,y);const z=el&&el.closest('.z');return z&&!z.classList.contains('tree')?+z.dataset.i:-1}
+const NEXT=[1,2,0]; // leeg → gras → tent → leeg
+$('board').addEventListener('pointerdown',e=>{if(S.solved)return;
+  const cl=e.target.closest('.cl');
+  if(cl){const n=P.n,line=cl.dataset.r!==undefined?[...Array(n).keys()].map(c=>+cl.dataset.r*n+c):[...Array(n).keys()].map(r=>r*n+ +cl.dataset.c);
+    const t=line.filter(i=>g[i]===2).length,need=cl.dataset.r!==undefined?P.rows[+cl.dataset.r]:P.cols[+cl.dataset.c];
+    if(t===need&&line.some(i=>!g[i])){push();line.forEach(i=>{if(!g[i])g[i]=1});bad=null;render();S.save();checkWin()}
+    else if(t<need)S.msg('Hier moeten nog '+(need-t)+(need-t===1?' tent':' tenten')+' bij.');return}
+  const i=cellAt(e.clientX,e.clientY);if(i<0)return;
+  push();drag={i0:i,to:NEXT[g[i]],axis:null};bad=null;S.msg('');g[i]=drag.to;render();cap(e)});
+$('board').addEventListener('pointermove',e=>{if(!drag)return;let i=cellAt(e.clientX,e.clientY);if(i<0)return;
+  const n=P.n,r0=Math.floor(drag.i0/n),c0=drag.i0%n,r=Math.floor(i/n),c=i%n;
+  if(!drag.axis&&(r!==r0||c!==c0))drag.axis=r===r0?'h':'v';
+  if(drag.axis==='h')i=r0*n+c;else if(drag.axis==='v')i=r*n+c0;
+  const a=Math.min(i,drag.i0),b=Math.max(i,drag.i0),step=drag.axis==='v'?n:1;let ch=false;
+  for(let k=a;k<=b;k+=step)if(!isTree(k)&&g[k]!==drag.to){g[k]=drag.to;ch=true}
+  if(ch)render()});
+addEventListener('pointerup',()=>{if(!drag)return;drag=null;S.save();checkWin()});
+function autoGrass(){
+  if(S.solved)return;const n=P.n,{N4,N8,L}=tentGeom(n);
+  const full=new Set();for(let l=0;l<2*n;l++){const t=L[l].filter(i=>g[i]===2).length;if(t>=(l<n?P.rows[l]:P.cols[l-n]))L[l].forEach(i=>full.add(i))}
+  const set=[];for(let i=0;i<n*n;i++){if(g[i])continue;
+    if(!N4[i].some(j=>g[j]===3)||N8[i].some(j=>g[j]===2)||full.has(i))set.push(i)}
+  if(!set.length){S.msg('Geen nieuwe vakjes voor gras.');return}
+  push();for(const i of set)g[i]=1;
+  bad=null;render();S.save();S.msg(`${set.length} ${set.length===1?'vakje':'vakjes'} gras gegeven.`);
+}
+function wrongCells(){const w=new Set();g.forEach((v,i)=>{if(isTree(i))return;if(v===2&&P.sol[i]!==1||v===1&&P.sol[i]===1)w.add(i)});return w}
+$('bUndo').onclick=()=>{const h=hist.pop();if(!h)return;g=h;bad=null;render();S.save()};
+$('bGrass').onclick=autoGrass;
+$('bCheck').onclick=()=>{bad=wrongCells();render();
+  S.msg(bad.size?`${bad.size} ${bad.size===1?'vakje klopt':'vakjes kloppen'} niet (rood).`:'Alles klopt tot nu toe.')};
+$('bHint').onclick=()=>{if(S.solved)return;
+  let i=[...wrongCells()][0];if(i===undefined)i=-1;
+  if(i<0){
+    // een vakje dat nu met de makkelijkste stap te vinden is
+    const start=g.map((v,k)=>isTree(k)?3:v&&((v===2)===(P.sol[k]===1))?v:0);
+    for(let lv=1;lv<=5&&i<0;lv++){const r=tentSolve(P,lv,{start,budget:{n:150}});
+      if(r.grid){const tents=[],grass=[];for(let k=0;k<r.grid.length;k++)if(!start[k]&&r.grid[k]){(r.grid[k]===2?tents:grass).push(k)}
+        i=tents.length?tents[0]:grass.length?grass[0]:-1}}
+    if(i<0)i=g.findIndex((v,k)=>!isTree(k)&&!v&&P.sol[k]===1);
+    if(i<0)i=g.findIndex((v,k)=>!isTree(k)&&!v);
+  }
+  if(i<0)return;push();g[i]=P.sol[i]===1?2:1;S.secs+=30;bad=null;hintAt=i;render();S.save();
+  S.msg(g[i]===2?'Hint: hier staat een tent (+30 s).':'Hint: hier komt gras (+30 s).');checkWin()};
+$('bReset').onclick=()=>{if(!P)return;push();g=g.map((v,i)=>isTree(i)?3:0);S.solved=false;S.secs=0;bad=null;$('over').hidden=true;render();S.save();S.msg('Bord leeggemaakt.')};
+$('live').onchange=()=>{store.set('tent-live',$('live').checked);render()};
+if(store.get('tent-live')===false)$('live').checked=false;
+let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;sizeFont()}}).observe($('board'));
+// lange titel: kleiner maken als hij niet past (bijv. als het vergrootglas erbij komt)
+{const h=document.querySelector('header h1'),fit=()=>{h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>15){f-=1;h.style.fontSize=f+'px'}};
+ new ResizeObserver(fit).observe(document.querySelector('header .meta'))}
+S.start();
+}
+</script><script src="ui.js"></script>
+</body></html>
