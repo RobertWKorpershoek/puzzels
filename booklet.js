@@ -87,6 +87,8 @@ const BOOK=(()=>{
           :`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${url(b,nx)}">${nx>i?'Volgende bladzijde':'Naar blz. '+(nx+1)+' (overgeslagen)'}</a>`;
         return `<h2>${help?'Met hulp':'Opgelost!'}</h2><p>Blz. ${i+1} · ${help?'oplossing bekeken':fmtT(secs)}</p>${nextBtn}<p style="margin-top:10px"><a href="boekje.html?id=${encodeURIComponent(b.code)}" style="color:var(--mute)">Naar het boekje</a></p>`;
       }}}}
+  // In een boekje is er geen Controleer-knop. Is alles ingevuld maar nog niet goed, zeg dat dan (niet waar).
+  function full(isFull){if(!page||!isFull)return;const m=document.getElementById('msg');if(m)m.textContent='Alles ingevuld, maar er zit nog ergens een fout in.'}
   function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-  return {GAMES,parse,make,title,color,pages,list,add,remove,prog,status,url,page,fmt:fmtT};
+  return {full,GAMES,parse,make,title,color,pages,list,add,remove,prog,status,url,page,fmt:fmtT};
 })();

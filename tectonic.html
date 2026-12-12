@@ -449,6 +449,7 @@ function erase(){if(sel<0||solved)return;if(markMode){push();marks[sel]=0;render
 function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;marks=h.marks||marks;render();save()}
 function checkWin(){
   if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}
+  else BOOK.full(vals.every(v=>v))
 }
 function showWin(already){
   sel=-1;render();

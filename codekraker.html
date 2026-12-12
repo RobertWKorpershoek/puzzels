@@ -103,7 +103,7 @@ function setLetter(l){
   // door naar het volgende lege getal
   if(l&&!other){for(let k=1;k<=P.K;k++){const n=(sel+k-1)%P.K+1;if(!as[n]){sel=n;break}}}
   render();S.save();
-  if(Object.keys(P.key).every(n=>as[n]===P.key[n]))S.win();
+  if(Object.keys(P.key).every(n=>as[n]===P.key[n]))S.win();else BOOK.full(Object.keys(P.key).every(n=>as[n]));
 }
 $('board').addEventListener('click',e=>{const c=e.target.closest('.w');if(c)pick(+c.dataset.n)});
 $('strip').addEventListener('click',e=>{const c=e.target.closest('button');if(c)pick(+c.dataset.n)});

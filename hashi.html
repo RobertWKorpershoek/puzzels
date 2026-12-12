@@ -87,6 +87,7 @@ function cycle(k){
   if(nv>0&&val[k]===0&&crosses(k)){S.msg('Die brug zou een andere brug kruisen.');return}
   hist.push(val.slice());val[k]=nv;wrong=null;S.msg('');render();S.save();
   if(P.isl.every((p,i)=>sum(i)===p.n)&&connected())S.win();
+  else BOOK.full(P.isl.every((p,i)=>sum(i)===p.n));
 }
 function edgeBetween(a,b){return E.inc[a].find(k=>{const e=E.edges[k];return e.a===b||e.b===b})}
 // aanraken: vegen of twee keer tikken

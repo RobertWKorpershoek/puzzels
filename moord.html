@@ -166,7 +166,7 @@ function autoX(){
   render();S.save();S.msg(n?`${n} kruisjes gezet.`:'Geen nieuwe kruisjes.');
 }
 function checkWin(){
-  if(!pos.every((a,p)=>a===P.sol[p]))return;
+  if(!pos.every((a,p)=>a===P.sol[p])){BOOK.full(pos.every(a=>a>=0));return}
   render();S.win();
   const m=P.murderer,in_=P.roomNames[P.room[P.sol[m]]];
   const p=document.createElement('p');p.className='who';p.innerHTML=`🔎 <b>${P.people[m].name}</b> deed het, alleen met het slachtoffer ${MD.in(in_)}.`;

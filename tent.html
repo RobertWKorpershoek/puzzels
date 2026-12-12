@@ -108,7 +108,7 @@ function render(){
     $('rc'+a).className='cl'+(rs===P.rows[a]?' done':rs>P.rows[a]&&$('live').checked?' over':'');$('cc'+a).className='cl'+(cs===P.cols[a]?' done':cs>P.cols[a]&&$('live').checked?' over':'')}
   $('tally').textContent=`${placed} van ${P.trees.length} tenten geplaatst`;
 }
-function checkWin(){if(g.every((v,i)=>isTree(i)||(v===2)===(P.sol[i]===1)))S.win()}
+function checkWin(){if(g.every((v,i)=>isTree(i)||(v===2)===(P.sol[i]===1)))S.win();else BOOK.full(g.filter((v,i)=>!isTree(i)&&v===2).length===P.sol.filter((v,i)=>!isTree(i)&&v===1).length)}
 function push(){hist.push(g.slice());if(hist.length>400)hist.shift()}
 let drag=null;
 function cellAt(x,y){const el=document.elementFromPoint(x,y);const z=el&&el.closest('.z');return z&&!z.classList.contains('tree')?+z.dataset.i:-1}

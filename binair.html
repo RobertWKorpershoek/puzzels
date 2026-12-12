@@ -179,7 +179,7 @@ function tap(i){
   if(solved||P.givens[i]>=0)return;push();
   vals[i]=vals[i]<0?0:vals[i]===0?1:-1;msg('');render();checkWin();save();
 }
-function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}}
+function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){solved=true;save();showWin()}else BOOK.full(vals.every(v=>v===0||v===1))}
 function showWin(already){
   if(window._z)_z.off();render();
   if(BK){if(!already)BK.done(secs,helped);$('overin').innerHTML=BK.win(secs,helped);$('over').hidden=false;return}

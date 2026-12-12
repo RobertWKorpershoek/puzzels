@@ -148,7 +148,7 @@ function enter(v){
 }
 function erase(){if(sel<0||S.solved)return;if(markMode){push();marks[sel]=0;render();S.save();return}if(P.givens[sel])return;push();vals[sel]=0;notes[sel]=0;wrong=null;render();S.save()}
 function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;marks=h.marks;wrong=null;render();S.save()}
-function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){sel=-1;render();S.win()}}
+function checkWin(){if(vals.every((v,i)=>v===P.solution[i])){sel=-1;render();S.win()}else BOOK.full(vals.every(v=>v))}
 function check(){
   wrong=new Set();let empty=0;
   vals.forEach((v,i)=>{if(!v)empty++;else if(v!==P.solution[i])wrong.add(i)});

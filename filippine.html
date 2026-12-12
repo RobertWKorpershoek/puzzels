@@ -107,7 +107,7 @@ if(idx===null||!FIL[idx]){ // overzicht
     const [a,c]=F.rows[row];$('clue').innerHTML=`<b>${row+1}</b><span style="flex:1">${c}</span><small>${a.length} letters</small>`;
     $('solword').innerHTML='Oplossing: <b>'+F.rows.map((x,r)=>st.vals[r][pos[r]]||'·').join('')+'</b>';
   }
-  function checkWin(){if(F.rows.every(([a],r)=>st.vals[r].join('')===a)){st.solved=true;clearInterval(tick);save();win(false)}}
+  function checkWin(){if(F.rows.every(([a],r)=>st.vals[r].join('')===a)){st.solved=true;clearInterval(tick);save();win(false)}else BOOK.full(F.rows.every(([a],r)=>a.split('').every((_,k)=>st.vals[r][k])))}
   function win(already){draw();
     if(BK){if(!already)BK.done(st.secs,st.help);$('overin').innerHTML=BK.win(st.secs,st.help);$('over').hidden=false;return}
     $('overin').innerHTML=`<h2>${F.sol.toUpperCase()}</h2><p>${st.help?'Opgelost met hulp':'Opgelost in '+fmt(st.secs)}</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="filippine.html">Naar alle filippines</a>`;

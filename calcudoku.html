@@ -139,7 +139,7 @@ function enter(v){
 }
 function erase(){if(sel<0||S.solved)return;push();vals[sel]=0;notes[sel]=0;wrong=null;render();S.save()}
 function undo(){const h=hist.pop();if(!h)return;vals=h.vals;notes=h.notes;wrong=null;render();S.save()}
-function checkWin(){if(vals.every((v,i)=>v===P.sol[i])){sel=-1;render();S.win()}}
+function checkWin(){if(vals.every((v,i)=>v===P.sol[i])){sel=-1;render();S.win()}else BOOK.full(vals.every(v=>v))}
 function check(){
   wrong=new Set();let empty=0;vals.forEach((v,i)=>{if(!v)empty++;else if(v!==P.sol[i])wrong.add(i)});
   render();S.msg(wrong.size?`${wrong.size} ${wrong.size===1?'cijfer klopt':'cijfers kloppen'} niet (rood).`:`Alles klopt tot nu toe. Nog ${empty} leeg.`);

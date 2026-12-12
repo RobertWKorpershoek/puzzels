@@ -112,7 +112,7 @@ function render(){
   const f=found(),left={...f};
   let nGot=0;$('fleet').innerHTML=P.fleet.map(s=>{const got=left[s]>0;if(got){left[s]--;nGot++}return `<span class="${got?'got':''}" aria-label="schip van ${s}${got?', gevonden':''}">${'<i></i>'.repeat(s)}</span>`}).join('')+`<div class="fc">${nGot} van ${P.fleet.length} schepen gevonden</div>`;
 }
-function checkWin(){if(g.every((v,i)=>(v===2)===(P.sol[i]===1)))S.win()}
+function checkWin(){if(g.every((v,i)=>(v===2)===(P.sol[i]===1)))S.win();else BOOK.full(g.filter(v=>v===2).length===P.sol.filter(v=>v===1).length)}
 let drag=null;
 function cellAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.classList.contains('z')?+el.dataset.i:-1}
 $('board').addEventListener('pointerdown',e=>{if(S.solved)return;
