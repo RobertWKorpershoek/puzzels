@@ -123,6 +123,7 @@ details a{color:var(--acc)}
 <p>Alle puzzels worden op je telefoon gemaakt en zijn met logica op te lossen. Open de site één keer met internet en zet hem op je beginscherm, dan werkt alles ook offline.</p>
 <p>Woorden voor Lingo, Letterbijenkorf en Codekraker: <a href="https://github.com/OpenTaal/opentaal-wordlist">OpenTaal-woordenlijst</a> (BSD / CC BY 3.0). Keuze van gewone woorden op basis van <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> van Hermit Dave (CC BY-SA 4.0). Woorden en spreekwoorden voor Paardensprong zijn zelf gekozen. Lettertype: Lexend (SIL Open Font License).</p>
 </details>
+<p id="offl" style="color:var(--mute);font-size:13px;text-align:center;margin:14px 0 0"></p>
 </main>
 <script src="booklet.js"></script>
 <script src="ui.js"></script>
@@ -197,6 +198,16 @@ const cs=UI.sheet('Boekje van iemand anders','<p>Vul de code in die je hebt gekr
 $('bCodeBook').onclick=()=>{UI.open(cs);setTimeout(()=>$('bkCode').focus(),50)};
 const openCode=()=>{const b=BOOK.parse($('bkCode').value);if(!b){$('bkMsg').textContent='Die code klopt niet. Voorbeeld: 57M12-48213';return}BOOK.add(b.code);location.href='boekje.html?id='+encodeURIComponent(b.code)};
 $('bOpenCode').onclick=openCode;$('bkCode').addEventListener('keydown',e=>{if(e.key==='Enter')openCode()});
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname)){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // Vraag de telefoon de puzzels niet op te ruimen als er weinig ruimte is.
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  // Laat zien of alles offline klaarstaat, zodat je dat vóór een vlucht kunt zien.
+  const offl=$('offl');offl.textContent='Offline: nog aan het opslaan…';
+  navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='status')return;
+    offl.textContent=d.have===d.total?'✓ Klaar voor offline · versie '+d.version:'Offline: nog niet klaar ('+d.have+' van '+d.total+') · versie '+d.version+'. Open de app even met internet.'});
+  const ask=()=>navigator.serviceWorker.ready.then(r=>{(navigator.serviceWorker.controller||r.active).postMessage({type:'status'})}).catch(()=>{});
+  ask();navigator.serviceWorker.addEventListener('controllerchange',ask);
+}
 }
 </script></body></html>

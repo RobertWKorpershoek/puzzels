@@ -1,6 +1,6 @@
 // Bewaart de app op de telefoon zodat hij zonder internet werkt.
 // Verhoog VERSION bij elke wijziging, dan haalt de telefoon de nieuwe versie op.
-const VERSION = 'puzzels-v22';
+const VERSION = 'puzzels-v23';
 const FILES = ['./', 'index.html', 'tectonic.html', 'binair.html', 'binair-engine.js', 'binair-worker.js', 'lingo.html', 'lingo-words.js', 'shell.js', 'shell.css', 'zoom.js', 'booklet.js', 'boekje.html', 'filippine.html', 'filippine-data.js', 'hashi.html', 'hashi-engine.js', 'hashi-worker.js', 'hanjie.html', 'hanjie-engine.js', 'hanjie-worker.js', 'bijenkorf.html', 'bee-words.js', 'codekraker.html', 'codekraker-words.js', 'codekraker-engine.js', 'codekraker-worker.js', 'zeeslag.html', 'zeeslag-engine.js', 'zeeslag-worker.js', 'sudoku.html', 'sudoku-engine.js', 'sudoku-worker.js', 'moord.html', 'moord-engine.js', 'moord-worker.js', 'tent.html', 'tent-engine.js', 'tent-worker.js', 'kakuro.html', 'kakuro-engine.js', 'kakuro-worker.js', 'calcudoku.html', 'calcudoku-engine.js', 'calcudoku-worker.js', 'paardensprong.html', 'paard-data.js', 'paard-engine.js', 'paard-worker.js', 'manifest.webmanifest', 'ui.js', 'ui.css', 'fonts/lexend-latin-400-normal.woff2', 'fonts/lexend-latin-500-normal.woff2', 'fonts/lexend-latin-700-normal.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -9,6 +9,14 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// Het beginscherm vraagt of alles klaar staat voor offline gebruik.
+self.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'status') return;
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(FILES.map(f => c.match(f)))).then(r => {
+    e.source.postMessage({type: 'status', version: VERSION.replace('puzzels-', ''), have: r.filter(Boolean).length, total: FILES.length});
+  }));
 });
 
 // Alleen echte antwoorden van onze eigen site bewaren. Wifi in het vliegtuig, trein of hotel stuurt
