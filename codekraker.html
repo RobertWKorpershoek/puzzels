@@ -75,8 +75,13 @@
 {
 let P=null,as={},hist=[],sel=0,bad=null;
 const S=Shell({key:'ck',prefix:'C',reveal:()=>{as={...P.key};render()},big:p=>p.W>=11,zoomDefault:true,worker:'codekraker-worker.js',generate,hasLevel:d=>!!CLEVELS[d],
-  load:(p,st)=>{P=p;as=st&&st.as?st.as:{...p.given};hist=[];sel=0;bad=null;build();render()},
+  load:(p,st)=>{P=p;ensureGiven(p);as={...(st&&st.as||{}),...p.given};hist=[];sel=0;bad=null;build();render()},
   state:()=>({as})});
+// Cadeauletters altijd tonen, ook bij puzzels die al bewaard waren. Heeft een (oude) puzzel er minder dan 2,
+// dan krijg je de letters die het vaakst voorkomen cadeau.
+function ensureGiven(p){p.given=p.given||{};if(Object.keys(p.given).length>=2)return;
+  const cnt={};p.cells.forEach(n=>{if(n)cnt[n]=(cnt[n]||0)+1});
+  Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a-b).filter(n=>!p.given[n]).slice(0,2-Object.keys(p.given).length).forEach(n=>p.given[n]=p.key[n])}
 const rows=['qwertyuiop','asdfghjkl','zxcvbnm⌫'];
 $('kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(k=>k==='⌫'?'<button class="wide" data-k="back" aria-label="Wissen">⌫</button>':`<button data-k="${k}">${k}</button>`).join('')}</div>`).join('');
 function build(){

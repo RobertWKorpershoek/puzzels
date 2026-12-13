@@ -73,9 +73,14 @@ if(idx===null||!FIL[idx]){ // overzicht
   const F=FIL[idx],R=F.rows.length;
   // plek van de oplossingsletter in elk antwoord: zo dicht mogelijk bij het midden
   const pos=F.rows.map(([a],i)=>{let best=-1;for(let k=0;k<a.length;k++)if(a[k]===F.sol[i]&&(best<0||Math.abs(k-(a.length-1)/2)<Math.abs(best-(a.length-1)/2)))best=k;return best});
-  // vakjes met dezelfde letter krijgen hetzelfde cijfer (alleen letters die vaker voorkomen)
-  const cnt={};F.rows.forEach(([a])=>[...a].forEach(c=>cnt[c]=(cnt[c]||0)+1));
-  const rep=Object.keys(cnt).filter(c=>cnt[c]>1).sort((x,y)=>((x.charCodeAt(0)*31+idx*17)%97)-((y.charCodeAt(0)*31+idx*17)%97)),NUM={};rep.forEach((c,i)=>NUM[c]=i+1);
+  // Net als in de boekjes krijgen maar een paar vakjes een cijfer, als steuntje: letters die in twee of meer
+  // antwoorden staan (zo helpt één ingevuld woord bij een ander), maar niet de allervaakste. Samen hooguit
+  // ongeveer een op de vijf vakjes; makkelijk tot 5 letters, gemiddeld 4, moeilijk 3.
+  const rowsOf={},cnt={};F.rows.forEach(([a],r)=>[...a].forEach(c=>{(rowsOf[c]=rowsOf[c]||new Set()).add(r);cnt[c]=(cnt[c]||0)+1}));
+  const tie=c=>(c.charCodeAt(0)*31+idx*17)%97,total=F.rows.reduce((s,[a])=>s+a.length,0),rep=[];
+  let used=0;for(const c of Object.keys(cnt).filter(c=>rowsOf[c].size>1).sort((x,y)=>cnt[x]-cnt[y]||tie(x)-tie(y))){
+    if(rep.length>=([0,5,4,3][F.t]||4))break;if(rep.length>=2&&used+cnt[c]>total*.22)continue;rep.push(c);used+=cnt[c]}
+  rep.sort((x,y)=>tie(x)-tie(y));const NUM={};rep.forEach((c,i)=>NUM[c]=i+1);
   const left=Math.max(...pos),right=Math.max(...F.rows.map(([a],i)=>a.length-pos[i])),W=left+right;
   let st=(BK?BK.load():store.get(key(idx)))||{vals:F.rows.map(([a])=>Array(a.length).fill('')),secs:0,solved:false,help:false};
   let row=0,cur=0,bad=null,tick=null;
