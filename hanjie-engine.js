@@ -60,18 +60,21 @@ function logicSolve(W,H,rows,cols,level,start){
 }
 
 const JLEVELS={};
-// [niveau, breedte, hoogte, dichtheid, zwaarste techniek, benodigde score]
+// [niveau, breedte, hoogte, dichtheid, zwaarste techniek, benodigde score, doel 'direct']
+// 'direct' = deel van de vakjes dat je al weet als je elke rij en kolom één keer los bekijkt (leeg bord).
+// Hoe lager, hoe zwaarder de start. Per niveau zoeken we een puzzel dicht bij dat doel, zodat de
+// niveaus gelijkmatig oplopen (en niet alleen het bord groter wordt).
 [
- [1,5,5,0.6,1,0],
- [2,6,6,0.58,1,0],
- [3,8,8,0.56,1,0],
- [4,8,8,0.5,1,0],
- [5,10,10,0.54,1,0],
- [6,10,10,0.48,1,0],
- [7,12,12,0.5,2,1],
- [8,12,12,0.47,2,3],
- [9,14,14,0.47,2,5]
-].forEach(([k,W,H,dens,level,need])=>JLEVELS[k]={W,H,dens,level,need});
+ [1,5,5,0.6,1,0,0.85],
+ [2,6,6,0.58,1,0,0.72],
+ [3,8,8,0.55,1,0,0.6],
+ [4,8,8,0.52,1,0,0.48],
+ [5,10,10,0.5,1,0,0.38],
+ [6,10,10,0.48,1,0,0.28],
+ [7,12,12,0.48,2,1,0.18],
+ [8,12,12,0.46,2,2,0.12],
+ [9,14,14,0.46,2,6,0.06]
+].forEach(([k,W,H,dens,level,need,direct])=>JLEVELS[k]={W,H,dens,level,need,direct});
 
 function makePicture(W,H,dens,rng){
   // ruis + een paar keer gladstrijken geeft vlekken die op een plaatje lijken
@@ -85,20 +88,35 @@ function makePicture(W,H,dens,rng){
   return g;
 }
 
+// Deel van de vakjes dat al vastligt na één keer elke rij en kolom los bekijken.
+function directPart(W,H,rows,cols){
+  const g=new Uint8Array(W*H);
+  for(let r=0;r<H;r++){const s=solveLine(new Array(W).fill(0),rows[r]);for(let c=0;c<W;c++)if(s[c])g[r*W+c]=1}
+  for(let c=0;c<W;c++){const s=solveLine(new Array(H).fill(0),cols[c]);for(let r=0;r<H;r++)if(s[r])g[r*W+c]=1}
+  let n=0;for(const v of g)n+=v;return n/(W*H);
+}
+
 function generate(diff,seed){
   const L=JLEVELS[diff],rng=mulberry32(seed),{W,H}=L;let best=null;
-  for(let attempt=0;attempt<300;attempt++){
+  // afstand tot het doel; te weinig vooruitdenken telt zwaar mee
+  const cost=(d,sc)=>Math.abs(d-L.direct)+(sc<L.need?0.1*(L.need-sc):0);
+  // grote borden zijn duur om op te lossen: minder pogingen, zodat het ook op een telefoon snel gaat
+  const tries=W*H>=196?150:W*H>=144?200:400;
+  for(let attempt=0;attempt<tries;attempt++){
     const pic=makePicture(W,H,L.dens,rng);
     const rows=[],cols=[];
     for(let r=0;r<H;r++)rows.push(cluesOf(Array.from({length:W},(_,c)=>pic[r*W+c])));
     for(let c=0;c<W;c++)cols.push(cluesOf(Array.from({length:H},(_,r)=>pic[r*W+c])));
     if(rows.some(x=>!x.length)||cols.some(x=>!x.length))continue;
+    const d=directPart(W,H,rows,cols);
+    // snel overslaan als dit plaatje al verder van het doel ligt dan de beste tot nu toe
+    if(best&&Math.abs(d-L.direct)>=best.cost)continue;
     const res=logicSolve(W,H,rows,cols,L.level);
     if(!res.solved)continue;
-    // moeilijkheid binnen een niveau: hoeveel rondes nodig + T2
-    const sc=res.uses[2];
-    if(!best||sc>best.score)best={diff,seed,W,H,rows,cols,sol:Array.from(pic),score:sc};
-    if(sc>=L.need)break;
+    const sc=res.uses[2],c=cost(d,sc);
+    if(!best||c<best.cost)best={diff,seed,W,H,rows,cols,sol:Array.from(pic),score:sc,cost:c};
+    if(c<=0.04&&attempt>=5)break;
   }
+  if(best)delete best.cost;
   return best;
 }

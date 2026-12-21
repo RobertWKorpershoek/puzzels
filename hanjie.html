@@ -22,6 +22,10 @@
 .c.b{background:var(--ink)}
 .c.x::after{content:"";width:40%;height:40%;background:linear-gradient(45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--mute) 44% 56%,transparent 56%)}
 .c.bad{background:var(--bad)}
+/* elke 5 vakjes een iets dikkere lijn, dan hoef je niet te tellen */
+.c.v5{box-shadow:inset 1px 0 0 var(--ink)}.c.h5{box-shadow:inset 0 1px 0 var(--ink)}.c.v5.h5{box-shadow:inset 1px 1px 0 var(--ink)}
+.c.b.v5,.c.b.h5{box-shadow:none}
+.size{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 5px 4px 0;color:var(--mute);font-size:.78em;font-weight:500;white-space:nowrap}
 .solved .c.x::after{display:none}
 .boardbox.zoom #board>div:nth-child(1){position:sticky;top:0;left:0;z-index:3;background:var(--bg)}
 .boardbox.zoom #board>div:nth-child(2){position:sticky;top:0;z-index:2;background:var(--bg)}
@@ -56,7 +60,7 @@
 <li>De getallen bij een rij of kolom zijn de lengtes van de zwarte blokken, in die volgorde. Tussen twee blokken zit minstens één wit vakje.</li>
 <li>Kies Zwart of Kruisje en tik of veeg over de vakjes. Met een kruisje markeer je wat zeker wit is.</li>
 <li>Een rij of kolom die klopt, wordt grijs.</li>
-<li>Niveau 1–6: elke rij is los op te lossen. Niveau 7–9: groter bord, en soms moet je vooruitdenken.</li>
+<li>Niveau 1–6: elke rij is los op te lossen; hoe hoger, hoe minder je meteen ziet. Niveau 7: soms vooruitdenken. Niveau 8–9: vaak vooruitdenken.</li>
 <li>De puzzels zijn abstracte vlekken, geen echte plaatjes.</li>
 </ul></details>
 </div>
@@ -82,12 +86,12 @@ function build(){
   const gw=cell*W+(W-1)+4;
   b.style.gridTemplateColumns=`${clueW}px ${gw}px`;b.style.justifyContent='center';
   const tr=`repeat(${H},${cell}px)`,tc=`repeat(${W},${cell}px)`;
-  let h=`<div></div><div style="display:grid;grid-template-columns:${tc};column-gap:1px;padding:0 2px">`;
+  let h=`<div class="size" title="Bordgrootte">${W}×${H}</div><div style="display:grid;grid-template-columns:${tc};column-gap:1px;padding:0 2px">`;
   cols.forEach((c,i)=>h+=`<div class="cl col${i%2?' alt':''}" id="cc${i}">${c.map(x=>`<span>${x}</span>`).join('')}</div>`);
   h+=`</div><div style="display:grid;grid-template-rows:${tr};row-gap:1px;padding:2px 0">`;
   rows.forEach((r,i)=>h+=`<div class="cl rw${i%2?' alt':''}" id="rc${i}">${r.map(x=>`<span>${x}</span>`).join('')}</div>`);
   h+=`</div><div class="grid" id="grid" style="grid-template-columns:${tc};grid-template-rows:${tr}">`;
-  for(let i=0;i<W*H;i++)h+=`<div class="c" data-i="${i}"></div>`;
+  for(let i=0;i<W*H;i++){const r=Math.floor(i/W),c=i%W;h+=`<div class="c${c&&c%5===0?' v5':''}${r&&r%5===0?' h5':''}" data-i="${i}"></div>`}
   b.innerHTML=h+'</div>';
 }
 function render(){
@@ -126,5 +130,5 @@ $('bReset').onclick=()=>{if(!P)return;hist.push(g.slice());g=g.map(()=>0);S.solv
 let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;build();render()}}).observe($('board'));
 S.start();
 }
-</script><script src="ui.js"></script>
+</script><script src="intro.js"></script><script src="ui.js"></script>
 </body></html>

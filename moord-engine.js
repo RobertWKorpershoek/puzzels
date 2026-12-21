@@ -238,8 +238,8 @@ const MLEVELS={};
  [4,6,2,0,2,40],
  [5,6,3,0,3,60],
  [6,7,3,0,3,60],
- [7,7,4,0,4,60],
- [8,8,3,0,3,60],
+ [7,8,3,0,3,60],
+ [8,7,4,0,4,60],
  [9,8,4,0,4,60]
 ].forEach(([k,N,tier,extra,need,tries])=>MLEVELS[k]={N,tier,extra,need,tries,label:'Niveau '+k});
 

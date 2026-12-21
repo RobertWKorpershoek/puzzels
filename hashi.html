@@ -116,5 +116,5 @@ $('bHint').onclick=()=>{if(S.solved)return;let k=val.findIndex((v,k)=>v>P.sol[k]
 $('bReset').onclick=()=>{if(!P)return;hist.push(val.slice());val=val.map(()=>0);S.solved=false;S.secs=0;$('over').hidden=true;render();S.save()};
 S.start();
 }
-</script><script src="ui.js"></script>
+</script><script src="intro.js"></script><script src="ui.js"></script>
 </body></html>

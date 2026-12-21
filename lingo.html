@@ -207,5 +207,5 @@ const last=store.get('lingo-last')||{d:1,mode:'day'};
 if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(DAILY,'day')}else newGame(DAILY,'day');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script><script src="ui.js"></script>
+</script><script src="intro.js"></script><script src="ui.js"></script>
 </body></html>

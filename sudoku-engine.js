@@ -159,7 +159,8 @@ const SLEVELS={};
 function generate(diff,seed){
   const L=SLEVELS[diff],rng=mulberry32(seed);
   let best=null;
-  const score=u=>L.needT?u[L.needT]:0;
+  // aantal keer de doeltechniek; bij gelijkspel telt de totale moeite (zodat de terugvaloptie niet te makkelijk is)
+  const score=u=>L.needT?u[L.needT]+u.reduce((a,x,t)=>a+x*t*t,0)/1e4:0;
   for(let attempt=0;attempt<L.tries;attempt++){
     const sol=makeSolution(rng),giv=sol.slice();
     // symmetrisch weghalen (zoals in de krant): vakje i en zijn spiegelbeeld 80-i samen
@@ -173,7 +174,7 @@ function generate(diff,seed){
     let out=giv.slice();
     if(L.extra){const empty=shuffle([...Array(81).keys()].filter(i=>!out[i]),rng);const k=Math.round(empty.length*L.extra);for(let t=0;t<k;t++)out[empty[t]]=sol[empty[t]]}
     best={diff,seed,givens:out,solution:sol,score:sc,clues:out.filter(v=>v).length};
-    if(sc>=L.needN)return best;
+    if(Math.floor(sc)>=L.needN)return best;
   }
   return best;
 }

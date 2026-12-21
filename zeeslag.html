@@ -142,5 +142,5 @@ $('bReset').onclick=()=>{if(!P)return;hist.push(g.slice());g=g.map(()=>0);for(co
 let lastW=0;new ResizeObserver(()=>{const w=$('board').clientWidth;if(P&&Math.abs(w-lastW)>2){lastW=w;$('board').style.setProperty('--fs',Math.max(12,Math.min(18,w/(P.n+1)*.45))+'px')}}).observe($('board'));
 S.start();
 }
-</script><script src="ui.js"></script>
+</script><script src="intro.js"></script><script src="ui.js"></script>
 </body></html>

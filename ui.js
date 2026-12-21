@@ -210,7 +210,14 @@ const UI=(()=>{
       if(best===secs&&secs>0)extra+='<p class="rec">Nieuw record voor niveau '+m[1]+'!</p>';
       else if(best)extra+=`<p class="sub2">Je record op niveau ${m[1]}: ${fmt(best)}</p>`}
     if(n)extra+=`<p class="sub2">Met ${n} ${n===1?'hint':'hints'} (+${fmt(n*30)})</p>`;
+    // na 3 keer oplossen op een niveau één keer voorstellen om een niveau hoger te proberen
+    let up=0;
+    if(m&&lvlBtn&&page!=='lingo'){const lv=+m[1],w=get('wins')||{},k=page+lv;w[k]=(w[k]||0)+1;set('wins',w);
+      const nd=get('nudged')||{};
+      if(lv<9&&w[k]>=3&&!nd[k]&&!w[page+(lv+1)]&&lvlTab(lv+1)){nd[k]=1;set('nudged',nd);up=lv+1;
+        extra+=`<p class="sub2 nudge">Al ${w[k]} keer niveau ${lv} opgelost. Zin in iets meer uitdaging?</p><button class="btn ghost" id="uiUp" type="button">Probeer niveau ${up}</button>`}}
     if(extra)p.insertAdjacentHTML('afterend',extra);
+    const ub=$('uiUp');if(ub&&up)ub.onclick=e=>{e.stopPropagation();lvlTab(up).click()};
   }
   if(over){
     new MutationObserver(()=>{over.classList.remove('peek');if(!over.hidden){addPeek();if(Date.now()<quietUntil)return;onWin()}}).observe(over,{attributes:true,attributeFilter:['hidden']});
@@ -268,8 +275,29 @@ const UI=(()=>{
     if(box)new MutationObserver(later).observe(box,{attributes:true,attributeFilter:['class']});
   }
 
-  // ---------- eerste keer: spelregels ----------
-  if(rulesSheet&&!get('seen-'+page)){set('seen-'+page,1);setTimeout(()=>{if(!document.querySelector('dialog[open]'))open(rulesSheet)},350)}
+  // ---------- eerste keer: ken je dit spel al? ----------
+  // Nee → korte uitleg met Puk op een mini-bordje, daarna een makkelijke puzzel (niveau 2).
+  const hasIntro=typeof INTRO!=='undefined'&&INTRO.has(page);
+  const viaCode=!!new URLSearchParams(location.search).get('code');
+  const lvlTab=d=>tabs&&tabs.querySelector(`[data-d="${d}"]`);
+  const canEasy=()=>!!lvlBtn&&!BK&&!viaCode&&page!=='lingo'&&!!lvlTab(2);
+  function runIntro(first){
+    const d=sheet(INFO.name,'');d.addEventListener('close',()=>d.remove());
+    const easy=first&&canEasy();
+    INTRO.play(d.body,page,{last:easy?'Start makkelijk':'Aan de slag',done:()=>{d.close();
+      if(easy){const b=lvlTab(2);if(b&&b.getAttribute('aria-pressed')!=='true')b.click();toast('Je begint op niveau 2. Later kun je hoger.')}}});
+    open(d);
+  }
+  if(rulesSheet&&hasIntro){
+    const b=document.createElement('button');b.className='replay';b.innerHTML=INTRO.PUK+'Korte uitleg met Puk';
+    b.onclick=()=>{rulesSheet.close();runIntro(false)};rulesSheet.body.prepend(b);
+  }
+  if(!get('seen-'+page)){set('seen-'+page,1);setTimeout(()=>{if(document.querySelector('dialog[open]'))return;
+    if(!hasIntro){if(rulesSheet)open(rulesSheet);return}
+    const k=sheet(INFO.name,`<div class="knows">${INTRO.PUK}<p>Ken je dit spel al?</p><div class="confirm-acts"><button class="btn ghost" data-v="1">Ja, ik ken het</button><button class="btn" data-v="0">Nee, leg het uit</button></div><p style="font-size:13px">De uitleg en spelregels staan ook altijd achter ⓘ.</p></div>`);
+    let explain=false;k.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{explain=b.dataset.v==='0';k.close()});
+    k.addEventListener('close',()=>{k.remove();if(explain)runIntro(true)});open(k);
+  },350)}
 
   // ---------- link met ?code= ----------
   const qc=new URLSearchParams(location.search).get('code');
