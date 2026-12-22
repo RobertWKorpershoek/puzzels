@@ -69,6 +69,10 @@ table.pg{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 10px}
 table.pg td,table.pg th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--thin)}
 table.pg th{color:var(--mute);font-weight:500;font-size:12px}
 table.pg td:not(:first-child),table.pg th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+a.histl{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;padding:8px 14px;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1.5px var(--thin) inset;color:inherit;text-decoration:none}
+a.histl[hidden]{display:none}
+a.histl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a.histl div{flex:1}a.histl b{display:block;font-size:15px;font-weight:500}a.histl span{font-size:13px;color:var(--mute)}a.histl i{font-style:normal;color:var(--mute)}
 details p{color:var(--mute);font-size:14px}
 details a{color:var(--acc)}
 </style></head><body>
@@ -76,6 +80,7 @@ details a{color:var(--acc)}
 <h1>Puzzels</h1>
 <p class="sub">Puzzels in niveaus 1–9. Werkt ook zonder internet.</p>
 <div class="statbar" id="statbar" hidden></div>
+<a class="histl" id="histl" href="geschiedenis.html" hidden><div><b>Speelgeschiedenis</b><span id="histLast"></span></div><i>›</i></a>
 
 <section id="contSec" hidden><h2 class="sec">Verder spelen</h2><div id="cont"></div></section>
 
@@ -161,6 +166,10 @@ for(const [page,name,key,id] of GAMES){
 cont.sort((a,b)=>(b.secs||0)-(a.secs||0));if(cont.length>3)cont.length=3;
 if(cont.length){$('contSec').hidden=false;
   $('cont').innerHTML=cont.map(c=>`<a class="cont" href="${c.href||c.page+'.html'}">${ICONS[c.page].replace('class="ic"','class="ic"')}<div><b>${c.name}</b><span>${c.sub}</span></div><i>Verder ›</i></a>`).join('')}
+
+// ---- speelgeschiedenis ----
+{const e=UI.hist()[0];if(e){const lv=e.c.match(/^[A-Z]([1-9])-/);$('histl').hidden=false;
+  $('histLast').textContent=(e.d?'Laatst: ':'Bijvoorbeeld: ')+UI.GAMES[e.g].name+(lv&&e.g!=='lingo'?' niv. '+lv[1]:'')+(e.g==='bijenkorf'?', '+e.p+(e.p===1?' punt':' punten'):e.g==='lingo'?(e.n?' in '+e.n+(e.n===1?' beurt':' beurten'):', niet geraden'):e.help?', met hulp':' in '+fmt(e.s))}}
 
 // ---- statistieken ----
 {const s=get('stats');

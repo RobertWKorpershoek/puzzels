@@ -6,6 +6,7 @@
 //   van niveau wisselen hoeft niet, want elk niveau bewaart zijn eigen puzzel
 // - pauzeknop op de timer, "+30 s" bij Hint, feestje en record bij het oplossen, statistieken
 // - pijltjes + spatie op borden zonder eigen toetsenbordbediening
+// - speelgeschiedenis: elke uitgespeelde puzzel met tijd en code (geschiedenis.html), later nog te delen
 // - melding als er een nieuwe versie van de app is
 const UI=(()=>{
   const $=id=>document.getElementById(id);
@@ -13,10 +14,10 @@ const UI=(()=>{
   const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   const page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
-  const INFO={tectonic:{best:'tect-best',name:'Tectonic'},binair:{best:'bin-best',name:'Binair'},hashi:{best:'hashi-best',name:'Hashi'},
+  const GAMES={tectonic:{best:'tect-best',name:'Tectonic'},binair:{best:'bin-best',name:'Binair'},hashi:{best:'hashi-best',name:'Hashi'},
     hanjie:{best:'hanjie-best',name:'Hanjie'},zeeslag:{best:'zee-best',name:'Zeeslag'},codekraker:{best:'ck-best',name:'Codekraker'},sudoku:{best:'sud-best',name:'Sudoku'},moord:{best:'md-best',name:'Wie deed het?'},
     tent:{best:'tent-best',name:'Tentje-boompje'},kakuro:{best:'kak-best',name:'Kakuro'},calcudoku:{best:'calc-best',name:'Calcudoku'},paardensprong:{best:'pd-best',name:'Paardensprong'},
-    filippine:{name:'Filippine'},lingo:{name:'Lingo'},bijenkorf:{name:'Letterbijenkorf'}}[page]||{name:document.title};
+    filippine:{name:'Filippine'},lingo:{name:'Lingo'},bijenkorf:{name:'Letterbijenkorf'}},INFO=GAMES[page]||{name:document.title};
   const BK=typeof BOOK!=='undefined'?BOOK.page:null;
   const ICON={
     info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
@@ -61,7 +62,43 @@ const UI=(()=>{
     set('stats',s);
   }
 
-  if(page==='index'||page==='boekje'){swUpdates();return {confirm,toast,sheet,open,fmt}}
+  // ---------- speelgeschiedenis ----------
+  // Nieuwste eerst. g = spel, c = code (S5-48213; Filippine F-12, of F5-48213 uit een boekje), s = seconden, d = tijdstip
+  // (0 = onbekend), h = hints, b = boekjescode, help = oplossing bekeken, n = beurten (Lingo, 0 = niet geraden).
+  // Letterbijenkorf: p = punten, w = woorden, t = begonnen op (zo loopt één regel mee), v = datum als het de korf van de dag was.
+  const HMAX=2000;
+  const hist=()=>{const l=get('geschiedenis');return Array.isArray(l)?l:[]};
+  function addHist(e){const l=hist();l.unshift(e);l.sort((a,b)=>b.d-a.d);if(l.length>HMAX)l.length=HMAX;set('geschiedenis',l)}
+  // Na het tonen van de oplossing blijven de punten staan op wat je zelf had.
+  function logBee(o){const l=hist(),e=l.find(x=>x.g==='bijenkorf'&&x.t===o.t);
+    if(o.given){if(e&&!e.help){e.help=1;set('geschiedenis',l)}return}
+    if(e){e.p=o.p;e.w=o.w;e.d=Date.now();l.sort((a,b)=>b.d-a.d);set('geschiedenis',l)}
+    else addHist({g:'bijenkorf',c:o.c,d:Date.now(),t:o.t,p:o.p,w:o.w,...(o.daily?{v:today()}:{})})}
+  // Eén keer: wat er al uitgespeeld op de telefoon stond (laatste puzzel per niveau, boekjes, filippines, Lingo) overnemen.
+  function importOld(){
+    if(get('geschiedenis-init')||typeof BOOK==='undefined')return;
+    const l=hist(),seen=new Set(l.map(e=>e.g+e.c)),put=e=>{if(!seen.has(e.g+e.c)){seen.add(e.g+e.c);l.push(e)}};
+    for(const L in BOOK.GAMES){const g=BOOK.GAMES[L].k,key=(GAMES[g].best||'').replace('-best','');if(!key)continue;
+      for(const st of [...Object.values(get(key+'-games')||{}),get(key+'-game')])
+        if(st&&st.solved&&st.puzzle&&st.puzzle.seed)put({g,c:L+st.puzzle.diff+'-'+st.puzzle.seed,s:st.secs||0,d:0})}
+    for(const b of BOOK.list().map(BOOK.parse).filter(Boolean)){const pr=BOOK.prog(b.code);
+      BOOK.pages(b).forEach(p=>{const x=pr[p.i];if(x&&x.done)put({g:p.game.k,c:p.type+p.diff+'-'+p.seed,s:x.secs||0,d:0,b:b.code,...(x.help?{help:1}:{})})})}
+    for(let i=0;i<60;i++){const s=get('fil-'+i);if(s&&s.solved)put({g:'filippine',c:'F-'+i,s:s.secs||0,d:0,...(s.help?{help:1}:{})})}
+    for(const k of ['lingo-day-2','lingo-free']){const G=get(k);if(!G||!G.done)continue;const t=String(G.seed);
+      put({g:'lingo',c:'L'+G.d+'-'+G.seed,s:0,d:G.daily?+new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6),12):0,n:G.won?G.guesses.length:0})}
+    for(const k of ['bee-day','bee-free']){const G=get(k);if(!G||!G.found||!G.found.length)continue;
+      if(!G.t){G.t=Date.now()+(k==='bee-day'?0:1);set(k,G)}
+      const t=String(G.day||''),p=G.found.reduce((s,w)=>s+(w.length===4?1:w.length)+(new Set(w).size===7?7:0),0);
+      put({g:'bijenkorf',c:'K-'+G.idx,d:t?+new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6),12):0,t:G.t,p,w:G.found.length,...(k==='bee-day'?{v:G.day}:{}),...(G.given?{help:1}:{})})}
+    l.sort((a,b)=>b.d-a.d);set('geschiedenis',l);set('geschiedenis-init',1);
+  }
+  importOld();
+  // Een code geeft alleen dezelfde puzzel zolang de engine gelijk blijft. Verhoog GEN (en pas de lijst aan) als een engine
+  // andere puzzels gaat maken; dan wordt de voorraad van de oude versie weggegooid en klopt elke nieuwe code om te delen.
+  const GEN=1;
+  if((get('gen')||0)<GEN){for(const k of ['tect','bin','hashi','hanjie','sud','md'])try{localStorage.removeItem(k+'-pool')}catch(e){}set('gen',GEN)}
+
+  if(['index','boekje','geschiedenis'].includes(page)){swUpdates();return {confirm,toast,sheet,open,fmt,hist,GAMES,today}}
 
   // klok staat stil zolang er een blad open is (spelregels, niveau, menu); de pauzeknop werkt zoals altijd
   let userPaused=!!window.PAUSED;
@@ -106,6 +143,8 @@ const UI=(()=>{
     if(menuParts.includes('set')){const l=document.createElement('div');l.className='lab';l.textContent='Instellingen';mb.append(l,...toggles)}
     if(menuParts.includes('give')){const l=document.createElement('div');l.className='lab';l.textContent='Hulp';const p=document.createElement('p');p.textContent='Laat alle woorden van deze korf zien. Je kunt daarna niet meer eerlijk verder.';give.classList.add('danger');mb.append(l,p,give);
       const empty=$('codeIn')&&$('codeIn').closest('.btns');if(empty&&!empty.children.length)empty.remove()}
+    if(menuParts.includes('share')){const a=document.createElement('a');a.className='btn ghost histbtn';a.href='geschiedenis.html?spel='+page;a.textContent='Eerder gespeeld: bekijk of deel';
+      const sec=menu.querySelector('.share-sec');sec.after(a)}
     // in het menu meteen bijwerken: code en of delen kan
     menu.refresh=()=>{const sec=menu.querySelector('.share-sec');if(!sec)return;const t=codeText();
       sec.hidden=!isCode(t);if($('uiCode'))$('uiCode').textContent=t};
@@ -194,14 +233,22 @@ const UI=(()=>{
       p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDelay=Math.random()*.35+'s';c.append(p)}
     document.body.append(c);setTimeout(()=>c.remove(),2400);
   }
+  const lingoCode=()=>codeText()||'L2-'+((get('lingo-day-2')||{}).seed||today());
+  // code waarmee de puzzel los te spelen is, ook als hij uit een boekje komt
+  const histCode=()=>BK?BK.pg.type+BK.diff+'-'+BK.seed:page==='filippine'?'F-'+(new URLSearchParams(location.search).get('f')||0):codeText();
   function onWin(){
     const inner=$('overin');if(!inner)return;
-    const won=!/Helaas/.test(inner.textContent)&&!/Met hulp/.test(inner.textContent);
-    if(!won)return;
+    const lost=/Helaas/.test(inner.textContent),helped=/Met hulp/.test(inner.textContent);
+    // een al uitgespeeld Lingo-woord opnieuw bekijken telt niet nog een keer mee
+    if(page==='lingo'){const c=lingoCode();if(hist().some(e=>e.g==='lingo'&&e.c===c))return;
+      const t=inner.textContent.match(/Geraden in (\d+)/);addHist({g:page,c,s:0,d:Date.now(),n:t?+t[1]:0})}
+    else if(helped)addHist({g:page,c:histCode(),s:0,d:Date.now(),...(BK?{b:BK.b.code}:{}),help:1});
+    if(lost||helped)return;
     try{navigator.vibrate&&navigator.vibrate([25,40,70])}catch(e){}
     confetti();resume();
     const tm=inner.textContent.match(/(\d+):(\d\d)/),secs=tm?+tm[1]*60+ +tm[2]:secsNow(),code=codeText();recordWin(page==='lingo'?0:secs);
     const hk=page+'|'+code,h=get('hints')||{},n=h[hk]||0;if(n){delete h[hk];set('hints',h)}
+    if(page!=='lingo')addHist({g:page,c:histCode(),s:secs,d:Date.now(),...(n?{h:n}:{}),...(BK?{b:BK.b.code}:{})});
     if(BK)return;
     const p=inner.querySelector('p');if(!p)return;
     let extra='';
@@ -312,5 +359,5 @@ const UI=(()=>{
       toast('Nieuwe versie beschikbaar','Verversen',()=>location.reload(),0)});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
   }
-  return {confirm,toast,sheet,open,pause,resume,fmt};
+  return {confirm,toast,sheet,open,pause,resume,fmt,logBee};
 })();

@@ -167,3 +167,5 @@ header .meta{flex:0 0 auto}
 .nudge{margin-top:10px!important}
 @media (prefers-reduced-motion:reduce){.puk.hop,.puk .ey ellipse,.ic.pop>*,.ic.pop,.ic.hi::after{animation:none!important}}
 #uiUp{margin:2px 0 10px}
+
+.histbtn{margin-top:8px;width:100%}

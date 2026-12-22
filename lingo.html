@@ -199,12 +199,12 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,f=store.get('lingo-free');if(f&&f.d===d&&!f.done){G=f;cur='';draw()}else newGame(d,'free')});
 $('mDay').onclick=()=>newGame(DAILY,'day');
 $('mFree').onclick=()=>{const f=store.get('lingo-free');if(f&&!f.done){G=f;cur='';draw()}else newGame(f?f.d:G.d,'free')};
-$('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^L?\s*([1-9])\s*-\s*(\d{1,6})$/);
+$('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^L?\s*([1-9])\s*-\s*(\d{1,8})$/); // 8 cijfers = woord van een dag
   if(!m){msg('Ongeldige code. Voorbeeld: L5-48213');return}newGame(+m[1],'free',+m[2]);$('codeIn').value=''};
 new ResizeObserver(()=>{if(G){const b=$('board'),n=G.answer.length;b.style.setProperty('--fs',Math.round(b.clientWidth/n*.5)+'px')}}).observe($('board'));
 
 const last=store.get('lingo-last')||{d:1,mode:'day'};
-if(last.mode==='free'){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(DAILY,'day')}else newGame(DAILY,'day');
+if(last.mode==='free'&&!/[?&]dag=/.test(location.search)){const f=store.get('lingo-free');if(f){G=f;draw()}else newGame(DAILY,'day')}else newGame(DAILY,'day');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script><script src="intro.js"></script><script src="ui.js"></script>

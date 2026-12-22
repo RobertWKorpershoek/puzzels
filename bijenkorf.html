@@ -97,12 +97,14 @@ function open(idx,daily){
   const valid=ALL.filter(w=>w.includes(mid)&&[...w].every(c=>L.has(c)));
   const core=valid.filter(w=>CORE.has(w));
   const key=daily?'bee-day':'bee-free',prev=store.get(key);
-  G=(prev&&prev.idx===idx)?prev:{idx,daily,found:[],given:false};
+  G=(prev&&prev.idx===idx)?prev:{idx,daily,found:[],given:false};G.t=G.t||Date.now();
   G.letters=letters;G.mid=mid;G.valid=new Set(valid);G.core=core;G.max=core.reduce((s,w)=>s+pts(w),0);
   outer=[...letters].filter(c=>c!==mid);cur='';
   store.set('bee-last',daily?'day':'free');save();draw();
 }
-function save(){store.set(G.daily?'bee-day':'bee-free',{idx:G.idx,daily:G.daily,found:G.found,given:G.given,day:today()})}
+function save(){store.set(G.daily?'bee-day':'bee-free',{idx:G.idx,daily:G.daily,found:G.found,given:G.given,day:today(),t:G.t})}
+// speelgeschiedenis bijwerken (UI bestaat pas als ui.js geladen is)
+function log(){if(typeof UI!=='undefined'&&G.found.length)UI.logBee({c:'K-'+G.idx,t:G.t,p:score(),w:G.found.length,daily:G.daily,given:G.given})}
 function score(){return G.found.reduce((s,w)=>s+pts(w),0)}
 function draw(){
   $('mDay').setAttribute('aria-pressed',G.daily);$('mFree').setAttribute('aria-pressed',!G.daily);
@@ -130,14 +132,14 @@ function enter(){
   else if([...w].some(c=>!G.letters.includes(c)))bad('Die letter zit niet in de korf.');
   else if(G.found.includes(w))bad('Die had je al.');
   else if(!G.valid.has(w))bad('Dat woord ken ik niet.');
-  else{G.found.push(w);const p=pts(w);msg(new Set(w).size===7?`Bingo! +${p}`:CORE.has(w)?`+${p}`:`Zeldzaam woord, +${p}`);cur='';save();draw();return}
+  else{G.found.push(w);const p=pts(w);msg(new Set(w).size===7?`Bingo! +${p}`:CORE.has(w)?`+${p}`:`Zeldzaam woord, +${p}`);cur='';save();log();draw();return}
   setTimeout(()=>{cur='';drawWord()},400);
 }
 $('hive').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(b.dataset.c)});
 $('bDel').onclick=()=>{cur=cur.slice(0,-1);drawWord()};
 $('bShuf').onclick=()=>{for(let i=outer.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[outer[i],outer[j]]=[outer[j],outer[i]]}draw()};
 $('bEnter').onclick=enter;
-$('bGive').onclick=()=>{if(G.given)return;const go=()=>{G.given=true;save();draw();$('found').open=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close())};
+$('bGive').onclick=()=>{if(G.given)return;const go=()=>{G.given=true;save();log();draw();$('found').open=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close())};
   if(typeof UI!=='undefined')UI.confirm({title:'Oplossing tonen?',text:'Je ziet dan alle woorden van deze korf. De korf telt daarna als "met oplossing".',ok:'Toon oplossing',cancel:'Toch niet'}).then(ok=>ok&&go());else go()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'){enter();e.preventDefault()}else if(e.key==='Backspace'){cur=cur.slice(0,-1);drawWord();e.preventDefault()}
@@ -146,7 +148,7 @@ const dayIdx=()=>{const r=mulberry32(today());r();return Math.floor(r()*PUZ.leng
 $('mDay').onclick=()=>open(dayIdx(),true);
 $('mFree').onclick=()=>{const f=store.get('bee-free');if(!G.daily||!f||f.given)open(Math.floor(Math.random()*PUZ.length),false);else open(f.idx,false)};
 $('bLoad').onclick=()=>{const m=$('codeIn').value.trim().toUpperCase().match(/^K?\s*-?\s*(\d{1,6})$/);if(!m){msg('Ongeldige code. Voorbeeld: K-1234');return}open(+m[1],false);$('codeIn').value=''};
-if(store.get('bee-last')==='free'&&store.get('bee-free'))open(store.get('bee-free').idx,false);else open(dayIdx(),true);
+if(store.get('bee-last')==='free'&&!/[?&]dag=/.test(location.search)&&store.get('bee-free'))open(store.get('bee-free').idx,false);else open(dayIdx(),true);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script><script src="intro.js"></script><script src="ui.js"></script>
